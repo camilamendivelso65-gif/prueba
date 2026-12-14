@@ -1,0 +1,219 @@
+/* ==========================================================================
+   SISTEMA DE BODEGA MINERA (SBM) — DESIGN SYSTEM & TOKENS SEMÁNTICOS (var.css)
+   Single Source of Truth (~70 variables semánticas reactivas por tema).
+   Los mismos tokens se redefinen automáticamente en Modo Oscuro, Escala de
+   Grises y Alto Contraste sin duplicar variables por módulo o por tema.
+   ========================================================================== */
+
+:root {
+  /* ──────────────────────────────────────────────────────────────────────────
+     1. ESCALA DE GRISES UNIFICADA (10 PASOS NEUTRALES)
+     ────────────────────────────────────────────────────────────────────────── */
+  --gray-50:                 #F8FAFC;
+  --gray-100:                #F4F6F9;
+  --gray-200:                #E2E8F0;
+  --gray-300:                #D1D5DB;
+  --gray-400:                #94A3B8;
+  --gray-500:                #64748B;
+  --gray-600:                #4B5563;
+  --gray-700:                #334155;
+  --gray-800:                #1E293B;
+  --gray-900:                #141619;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     2. COLORES DE MARCA / PRIMARIOS Y SECUNDARIOS
+     ────────────────────────────────────────────────────────────────────────── */
+  --color-primary:           #39A900;
+  --color-primary-rgb:       57, 169, 0;
+  --color-primary-hover:     #2E8800;
+  --color-primary-active:    #1E6000;
+  --color-primary-soft:      #EBF7E5;
+  --color-primary-accent:    #4ADE80;
+
+  --color-secondary:         #00324D;
+  --color-secondary-rgb:     0, 50, 77;
+  --color-secondary-hover:   #002438;
+  --color-secondary-soft:    #E6EEF2;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     3. FONDOS Y SUPERFICIES (MODO CLARO POR DEFECTO)
+     ────────────────────────────────────────────────────────────────────────── */
+  --bg-main:                 #F4F6F9;
+  --bg-main-rgb:             244, 246, 249;
+  --bg-surface:              #FFFFFF;
+  --bg-surface-alt:          #F8FAFC;
+  --bg-card:                 #FFFFFF;
+  --bg-input:                #FFFFFF;
+  --bg-sidebar:              #278144;
+  --bg-hover:                #F1F5F9;
+  --bg-overlay:              rgba(255, 255, 255, 0.14);
+  --bg-backdrop:             rgba(0, 0, 0, 0.50);
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     4. TEXTOS (MODO CLARO POR DEFECTO — CONTRASTE WCAG AA/AAA)
+     ────────────────────────────────────────────────────────────────────────── */
+  --text-primary:            #1E1E1E;
+  --text-emphasis:           #000000;
+  --text-secondary:          #4B5563;
+  --text-muted:              #64748B;
+  --text-placeholder:        #94A3B8;
+  --text-on-primary:         #FFFFFF;
+  --text-on-primary-muted:   rgba(255, 255, 255, 0.85);
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     5. BORDES Y SOMBRAS
+     ────────────────────────────────────────────────────────────────────────── */
+  --border-color:            #D1D5DB;
+  --border-subtle:           #E2E8F0;
+  --border-primary:          #A8E08A;
+  --border-focus:            rgba(57, 169, 0, 0.25);
+
+  --shadow-color:            rgba(0, 0, 0, 0.08);
+  --shadow-color-md:         rgba(0, 0, 0, 0.16);
+  --shadow-color-strong:     rgba(0, 0, 0, 0.35);
+  --shadow-color-primary-zero: rgba(57, 169, 0, 0);
+  --shadow-sm:               0 1px 3px var(--shadow-color);
+  --shadow-md:               0 4px 14px var(--shadow-color-md);
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     6. ESTADOS Y ALERTAS
+     ────────────────────────────────────────────────────────────────────────── */
+  --status-success:          #16A34A;
+  --status-success-text:     #1E6000;
+  --status-success-bg:       #EBF7E5;
+  --status-success-border:   #A8E08A;
+
+  --status-warning:          #D97706;
+  --status-warning-text:     #92400E;
+  --status-warning-bg:       #FFFBEB;
+  --status-warning-border:   #FDE68A;
+
+  --status-danger:           #DC2626;
+  --status-danger-text:      #991B1B;
+  --status-danger-bg:        #FEF2F2;
+  --status-danger-border:    #FECACA;
+
+  --status-info:             #0369A1;
+  --status-info-bg:          #EFF6FF;
+  --status-info-border:      #BFDBFE;
+
+  --a11y-highlight-bg:       rgba(254, 240, 138, 0.60);
+  --a11y-highlight-border:   #FACC15;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     7. INTEGRACIÓN NATIVA CON BOOTSTRAP 5
+     ────────────────────────────────────────────────────────────────────────── */
+  --bs-primary:              var(--color-primary);
+  --bs-primary-rgb:          var(--color-primary-rgb);
+  --bs-success:              var(--color-primary);
+  --bs-success-rgb:          var(--color-primary-rgb);
+  --bs-info:                 var(--color-secondary);
+  --bs-info-rgb:             var(--color-secondary-rgb);
+  --bs-body-bg:              var(--bg-main);
+  --bs-body-color:           var(--text-primary);
+  --bs-secondary-color:      var(--text-secondary);
+  --bs-border-color:         var(--border-color);
+}
+
+/* ==========================================================================
+   TEMA 1: MODO OSCURO (Panel de Accesibilidad: html.dark-mode / body.dark-mode)
+   Redefine las MISMAS variables semánticas para sincronizar toda la interfaz.
+   ========================================================================== */
+html.dark-mode,
+body.dark-mode,
+[data-theme="dark"] {
+  --color-primary:           #39A900;
+  --color-primary-hover:     #2E8800;
+  --color-primary-active:    #4ADE80;
+  --color-primary-soft:      rgba(57, 169, 0, 0.16);
+  --color-primary-accent:    #4ADE80;
+
+  --color-secondary:         #38BDF8;
+  --color-secondary-hover:   #0284C7;
+  --color-secondary-soft:    rgba(56, 189, 248, 0.15);
+
+  --bg-main:                 #0F1114;
+  --bg-main-rgb:             15, 17, 20;
+  --bg-surface:              #141619;
+  --bg-surface-alt:          #1A1D21;
+  --bg-card:                 #1A1D21;
+  --bg-input:                #0F1114;
+  --bg-sidebar:              #101214;
+  --bg-hover:                #20242A;
+  --bg-overlay:              rgba(255, 255, 255, 0.08);
+  --bg-backdrop:             rgba(0, 0, 0, 0.60);
+
+  --text-primary:            #F3F4F6;
+  --text-emphasis:           #FFFFFF;
+  --text-secondary:          #D1D5DB;
+  --text-muted:              #9CA3AF;
+  --text-placeholder:        #6E7681;
+  --text-on-primary:         #FFFFFF;
+  --text-on-primary-muted:   rgba(255, 255, 255, 0.85);
+
+  --border-color:            rgba(255, 255, 255, 0.14);
+  --border-subtle:           rgba(255, 255, 255, 0.08);
+  --border-primary:          rgba(57, 169, 0, 0.45);
+  --border-focus:            rgba(57, 169, 0, 0.35);
+
+  --shadow-color:            rgba(0, 0, 0, 0.35);
+  --shadow-color-md:         rgba(0, 0, 0, 0.50);
+  --shadow-color-strong:     rgba(0, 0, 0, 0.65);
+
+  --status-success:          #4ADE80;
+  --status-success-text:     #4ADE80;
+  --status-success-bg:       rgba(57, 169, 0, 0.16);
+  --status-success-border:   rgba(57, 169, 0, 0.40);
+
+  --status-warning:          #FBBF24;
+  --status-warning-text:     #FBBF24;
+  --status-warning-bg:       rgba(245, 158, 11, 0.16);
+  --status-warning-border:   rgba(245, 158, 11, 0.38);
+
+  --status-danger:           #F87171;
+  --status-danger-text:      #F87171;
+  --status-danger-bg:        rgba(239, 68, 68, 0.16);
+  --status-danger-border:    rgba(239, 68, 68, 0.38);
+
+  --status-info:             #38BDF8;
+  --status-info-bg:          rgba(56, 189, 248, 0.16);
+  --status-info-border:      rgba(56, 189, 248, 0.38);
+
+  --a11y-highlight-bg:       rgba(250, 204, 21, 0.22);
+}
+
+/* ==========================================================================
+   TEMA 2: ESCALA DE GRISES (Panel de Accesibilidad: html.a11y-grayscale)
+   Redefine los acentos sobre la rampa neutral de grises.
+   ========================================================================== */
+html.a11y-grayscale {
+  --color-primary:           var(--gray-600);
+  --color-primary-hover:     var(--gray-700);
+  --color-primary-active:    var(--gray-800);
+  --color-primary-soft:      var(--gray-200);
+  --color-primary-accent:    var(--gray-400);
+  --color-secondary:         var(--gray-800);
+  --color-secondary-hover:   var(--gray-900);
+  --color-secondary-soft:    var(--gray-200);
+  --bg-sidebar:              var(--gray-700);
+  --border-primary:          var(--gray-400);
+  --border-focus:            rgba(100, 116, 139, 0.30);
+}
+
+/* ==========================================================================
+   TEMA 3: ALTO CONTRASTE (body.high-contrast)
+   ========================================================================== */
+body.high-contrast:not(.dark-mode),
+body.light-mode.high-contrast {
+  --bg-main:                 #FFFFFF;
+  --bg-surface:              #FFFFFF;
+  --bg-surface-alt:          #FFFFFF;
+  --bg-card:                 #FFFFFF;
+  --bg-input:                #FFFFFF;
+  --text-primary:            #000000;
+  --text-emphasis:           #000000;
+  --text-secondary:          #000000;
+  --text-muted:              #000000;
+  --border-color:            #000000;
+  --border-subtle:           #000000;
+}

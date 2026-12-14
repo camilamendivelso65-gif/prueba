@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+<style>
+  .btn-save       { background-color: var(--sbm-navy, #0f172a); color: #ffffff; border-radius: 10px; transition: background-color .15s ease-in-out; }
+  .btn-save:hover { background-color: #1e293b; color: #ffffff; }
+  .storage-card   { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .btn-check:checked + .storage-card { border-color: #39A900 !important; background-color: #EBF7E5 !important; }
+  .backup-dropzone {
+    border: 2px dashed #A8E08A;
+    background-color: #F8FDF6;
+    border-radius: 12px;
+    transition: border-color .2s, background-color .2s;
+  }
+  .backup-dropzone:hover {
+    border-color: #39A900;
+    background-color: #EBF7E5;
+  }
+  body.dark-mode .btn-save {
+    background-color: #1E242B !important;
+    color: #F3F4F6 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+  body.dark-mode .btn-save:hover {
+    background-color: #39A900 !important;
+    border-color: #39A900 !important;
+    color: #FFFFFF !important;
+  }
+  body.dark-mode .storage-card {
+    background-color: #16191D !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    color: #F3F4F6 !important;
+  }
+  body.dark-mode .storage-card:hover {
+    border-color: rgba(57, 169, 0, 0.45) !important;
+  }
+  body.dark-mode .btn-check:checked + .storage-card {
+    border-color: #39A900 !important;
+    background-color: rgba(57, 169, 0, 0.12) !important;
+    color: #F3F4F6 !important;
+  }
+  body.dark-mode .backup-dropzone {
+    border: 2px dashed rgba(57, 169, 0, 0.42) !important;
+    background-color: #16191D !important;
+    color: #F3F4F6 !important;
+  }
+  body.dark-mode .backup-dropzone:hover {
+    border-color: #39A900 !important;
+    background-color: rgba(57, 169, 0, 0.08) !important;
+  }
+  body.dark-mode .backup-dropzone h3,
+  body.dark-mode .backup-dropzone strong {
+    color: #F3F4F6 !important;
+  }
+  body.dark-mode .backup-dropzone p,
+  body.dark-mode .backup-dropzone .form-label {
+    color: #9CA3AF !important;
+  }
+</style>
+{% endblock css %}
+
+{% block content %}
+<div class="container py-5 extracted-style-3">
+
+  <!-- Encabezado -->
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 text-white p-3 bg-navy">
+      <i class="bi bi-sliders2 fs-4"></i>
+    </div>
+    <div>
+      <h1 class="h4 fw-bold mb-0">Configuración del Sistema</h1>
+      <p class="small text-secondary mb-0">Gestión de entorno de base de datos (Local vs Nube) y copias de seguridad SQL cifradas</p>
+    </div>
+  </div>
+
+  <!-- Mensajes Django -->
+  {% if messages %}
+    {% for msg in messages %}
+    <div class="alert sbm-alert alert-{% if 'error' in msg.tags %}danger sbm-alert-error{% elif 'warning' in msg.tags %}warning sbm-alert-warning{% elif 'info' in msg.tags %}info sbm-alert-info{% else %}success sbm-alert-success{% endif %} d-flex align-items-center gap-2 rounded-3 py-2 px-3 mb-3 small fw-semibold" role="alert">
+      <i class="bi bi-{% if 'error' in msg.tags %}exclamation-triangle-fill{% elif 'warning' in msg.tags %}exclamation-circle-fill{% elif 'info' in msg.tags %}info-circle-fill{% else %}check-circle-fill{% endif %}"></i>
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- GESTIÓN UNIFICADA: BASE DE DATOS Y COPIAS DE SEGURIDAD SQL (SQLite / Neon PostgreSQL) -->
+  <div class="card rounded-4 shadow-sm mb-4">
+    <div class="card-body p-4">
+
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-database-gear fs-4 text-success"></i>
+          <div>
+            <h2 class="h6 fw-bold mb-0">Base de Datos y Copias de Seguridad SQL (.sql.enc / .sql)</h2>
+            <p class="small text-secondary mb-0">
+              Cambia de entorno con respaldo SQL cifrado automático, descarga copias compatibles con SQLite y Neon PostgreSQL o restaura el sistema a un respaldo exacto.
+            </p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <span class="badge bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill small fw-bold">
+            Entorno Activo: {{ config.almacenamiento|upper }}
+          </span>
+          <a href="{% url 'configuracion:exportar_sql' %}?cifrar=1" class="btn btn-success fw-bold px-3 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-shield-lock-fill"></i>
+            Descargar Copia SQL Cifrada (.sql.enc)
+          </a>
+          <a href="{% url 'configuracion:exportar_sql' %}?cifrar=0" class="btn btn-outline-success fw-bold px-3 d-inline-flex align-items-center gap-2">
+            <i class="bi bi-filetype-sql"></i>
+            SQL Plano (.sql)
+          </a>
+        </div>
+      </div>
+
+      <!-- 1. Selección de entorno activo (genera respaldo automático en backups/ al cambiar) -->
+      <form method="POST" action="{% url 'configuracion' %}" class="mb-4">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="cambiar_entorno">
+
+        <div class="row g-3 mb-3">
+          <!-- Local -->
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="almacenamiento"
+                   id="opt-local" value="local" autocomplete="off"
+                   {% if config.almacenamiento == 'local' %}checked{% endif %}>
+            <label class="card h-100 p-3 border-2 w-100 text-start storage-card" for="opt-local">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="p-2 rounded bg-light text-dark">
+                  <i class="bi bi-hdd-fill fs-4"></i>
+                </div>
+                {% if config.almacenamiento == 'local' %}
+                <span class="badge rounded-pill bg-success">
+                  <i class="bi bi-check-circle-fill me-1"></i>En uso
+                </span>
+                {% endif %}
+              </div>
+              <div class="fw-bold mb-1">Local <span class="badge bg-secondary">SQLite3</span></div>
+              <p class="small text-secondary mb-0">
+                Almacenamiento local en <code>db.sqlite3</code>. Rápido, no requiere conexión a internet.
+              </p>
+            </label>
+          </div>
+
+          <!-- Nube -->
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="almacenamiento"
+                   id="opt-nube" value="nube" autocomplete="off"
+                   {% if config.almacenamiento == 'nube' %}checked{% endif %}>
+            <label class="card h-100 p-3 border-2 w-100 text-start storage-card" for="opt-nube">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="p-2 rounded bg-light text-primary">
+                  <i class="bi bi-cloud-fill fs-4"></i>
+                </div>
+                {% if config.almacenamiento == 'nube' %}
+                <span class="badge rounded-pill bg-success">
+                  <i class="bi bi-check-circle-fill me-1"></i>En uso
+                </span>
+                {% endif %}
+              </div>
+              <div class="fw-bold mb-1">Nube <span class="badge bg-info text-dark">PostgreSQL</span></div>
+              <p class="small text-secondary mb-0">
+                Base de datos PostgreSQL. Acceso global en la nube.
+              </p>
+            </label>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <span class="small text-secondary">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            Al cambiar de entorno se guarda automáticamente una copia SQL cifrada preventiva en <code>backups/</code>.
+          </span>
+          <button type="submit" class="btn fw-bold px-4 btn-save">
+            <i class="bi bi-floppy-fill me-2"></i>Guardar y Sincronizar Entorno
+          </button>
+        </div>
+      </form>
+
+      <hr class="my-4">
+
+      <!-- 2. Restaurar respaldo SQL e historial centralizado de backups/ -->
+      <div class="row g-4">
+        <!-- Subir archivo de copia de seguridad para restaurar el estado exacto -->
+        <div class="col-12 col-lg-6">
+          <div class="p-3 h-100 backup-dropzone d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-cloud-arrow-up-fill fs-5 text-success"></i>
+                <h3 class="h6 fw-bold mb-0">Restaurar Copia de Seguridad SQL</h3>
+              </div>
+              <p class="small text-secondary mb-3">
+                Selecciona un archivo <code>.sql.enc</code> (cifrado) o <code>.sql</code> compatible con SQLite y Neon PostgreSQL. El sistema <strong>restaurará la base de datos al estado exacto</strong> de la copia seleccionada.
+              </p>
+            </div>
+
+            <form method="POST" action="{% url 'configuracion' %}" enctype="multipart/form-data"
+                  onsubmit="return confirm('¿Deseas restaurar esta copia de seguridad? La base de datos volverá al estado exacto del archivo seleccionado y no conservará cambios posteriores.');">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="importar_backup_sql">
+              <div class="mb-3">
+                <label for="archivo_backup" class="form-label small fw-semibold">Archivo de respaldo (.sql.enc, .sql)</label>
+                <input class="form-control form-control-sm" type="file" id="archivo_backup" name="archivo_backup" accept=".sql,.enc,.sql.enc,.xlsx" required>
+              </div>
+              <button type="submit" class="btn btn-primary fw-bold w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Restaurar Copia de Seguridad
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Historial de copias guardadas en el servidor (carpeta backups/) -->
+        <div class="col-12 col-lg-6">
+          <div class="border rounded-3 p-3 h-100 bg-light">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history fs-5 text-primary"></i>
+                <h3 class="h6 fw-bold mb-0">Copias Guardadas en el Sistema</h3>
+              </div>
+              <span class="badge bg-secondary rounded-pill">{{ backups_sistema|length }}</span>
+            </div>
+            <p class="small text-secondary mb-3">
+              Incluye las exportaciones manuales y los respaldos SQL cifrados automáticos en <code>backups/</code>:
+            </p>
+
+            {% if backups_sistema %}
+            <div class="table-responsive" style="max-height: 210px; overflow-y: auto;">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Archivo</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for b in backups_sistema %}
+                  <tr>
+                    <td class="small fw-semibold text-truncate" style="max-width: 210px;" title="{{ b.nombre }}">
+                      {% if b.cifrado %}
+                        <i class="bi bi-shield-lock-fill text-success me-1"></i>
+                      {% else %}
+                        <i class="bi bi-filetype-sql text-primary me-1"></i>
+                      {% endif %}
+                      {{ b.nombre }}
+                      <div class="text-muted" style="font-size: 0.7rem;">
+                        <span class="badge bg-secondary-subtle text-secondary border me-1">{{ b.tipo }}</span>{{ b.tamano_kb }} KB
+                      </div>
+                    </td>
+                    <td class="small text-secondary">{{ b.fecha }}</td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a href="{% url 'configuracion:descargar_backup_guardado' b.nombre %}"
+                           class="btn btn-outline-success btn-sm py-0 px-2"
+                           title="Descargar copia">
+                          <i class="bi bi-download"></i>
+                        </a>
+                        <form method="POST" action="{% url 'configuracion' %}" class="d-inline"
+                              onsubmit="return confirm('¿Deseas restaurar la copia {{ b.nombre|escapejs }}? La base de datos volverá al estado exacto de este respaldo.');">
+                          {% csrf_token %}
+                          <input type="hidden" name="accion" value="restaurar_backup_guardado">
+                          <input type="hidden" name="nombre_archivo" value="{{ b.nombre }}">
+                          <button type="submit"
+                                  class="btn btn-success btn-sm py-0 px-2"
+                                  title="Restaurar al estado exacto de esta copia">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted small">
+              <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+              Aún no hay copias de seguridad guardadas en <code>backups/</code>.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

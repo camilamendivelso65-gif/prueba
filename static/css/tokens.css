@@ -1,0 +1,1317 @@
+@import url('./var.css');
+
+/* ==========================================================================
+   SISTEMA DE BODEGA MINERA (SBM) — IDENTIDAD VISUAL INSTITUCIONAL SENA
+   Paleta de colores oficial SENA centralizada en :root (WCAG AA/AAA).
+   Predominio: Verde SENA (#39A900), Blanco (var(--text-on-primary)), Gris Claro (#F4F6F9),
+   Gris Medio (#D1D5DB) y Texto (#1E1E1E).
+   Azul Institucional (#00324D) usado con moderación exclusiva institucional.
+   ========================================================================== */
+
+:root {
+  /* ── 1. PALETA OFICIAL SENA (TOKENS MAESTROS) ── */
+
+
+
+  /* ── 2. MAPEO A VARIABLES DEL SISTEMA Y BOOTSTRAP 5 ── */
+
+
+  /* ── 3. COMPATIBILIDAD CON TOKENS SBM EXISTENTES ── */
+
+
+  /* ── 4. ESTADOS DE STOCK (ALTO CONTRASTE WCAG AA) ── */
+
+
+
+  /* ── 5. SISTEMA DE ESPACIADO Y BORDES ── */
+  --sbm-space-1:  4px;
+  --sbm-space-2:  8px;
+  --sbm-space-3:  12px;
+  --sbm-space-4:  16px;
+  --sbm-space-5:  20px;
+  --sbm-space-6:  24px;
+  --sbm-space-8:  32px;
+  --sbm-space-10: 40px;
+  --sbm-space-12: 48px;
+
+  --sbm-radius-xs: 4px;
+  --sbm-radius-sm: 6px;
+  --sbm-radius-md: 10px;
+  --sbm-radius-lg: 14px;
+  --sbm-radius-xl: 18px;
+  --sbm-radius-pill: 9999px;
+
+  /* ── 6. SOMBRAS LIMPIAS ── */
+
+  /* ── 7. TIPOGRAFÍA UNIFICADA (ARIAL) ── */
+  --sbm-font-sans: Arial, Helvetica, sans-serif;
+  --sbm-font-mono: Arial, Helvetica, sans-serif;
+  --font-title: Arial, Helvetica, sans-serif;
+  --font-ui: Arial, Helvetica, sans-serif;
+  --bs-body-font-family: Arial, Helvetica, sans-serif;
+  --bs-font-sans-serif: Arial, Helvetica, sans-serif;
+}
+
+/* Unificación global de tipografía Arial y legibilidad */
+html, body, button, input, select, textarea, table, code, pre, kbd,
+.font-monospace, .btn, .form-control, .form-select, .dropdown-menu,
+.modal, .card, .badge, .alert, h1, h2, h3, h4, h5, h6 {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+body {
+  font-size: calc(14px * var(--a11y-font-scale, 1));
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-main);
+}
+
+.badge, .badge-state, .gu-badge-role, .gu-info-badge-ficha {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding: 0.35em 0.65em;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+
+/* ── HOMOGENEIDAD VISUAL GLOBAL (ESPACIADOS, BORDES, RADIOS, CONTROLES) ── */
+.card, .table-card, .gu-table-card, .gu-card, .inv-kpi-card {
+  border-radius: var(--sbm-radius-lg);
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+.modal-content {
+  border-radius: var(--sbm-radius-lg);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+.form-control, .form-select {
+  border-radius: var(--sbm-radius-md);
+  border-color: var(--border-color);
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+.btn {
+  border-radius: var(--sbm-radius-md);
+  font-size: 0.875rem;
+}
+.btn-sm {
+  border-radius: var(--sbm-radius-sm);
+  font-size: 0.8125rem;
+}
+
+/* ── ALERTAS SEMÁNTICAS (ÉXITO, ERROR, ADVERTENCIA, INFO) ── */
+.sbm-alert {
+  border-radius: 12px !important;
+  padding: 0.75rem 1rem !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  font-size: 0.9rem;
+}
+.sbm-alert-success {
+  background-color: var(--status-success-bg) !important;
+  border-color: var(--status-success-border) !important;
+  color: var(--status-success-text) !important;
+}
+.sbm-alert-error {
+  background-color: var(--status-danger-bg) !important;
+  border-color: var(--status-danger-border) !important;
+  color: var(--status-danger-text) !important;
+}
+.sbm-alert-warning {
+  background-color: var(--status-warning-bg) !important;
+  border-color: var(--status-warning-border) !important;
+  color: var(--status-warning-text) !important;
+}
+.sbm-alert-info {
+  background-color: var(--status-info-bg) !important;
+  border-color: var(--status-info-border) !important;
+  color: var(--status-info) !important;
+}
+
+/* ── BARRA DE FILTROS MULTICAMPO (CLARO Y OSCURO) ── */
+.sfb-wrap.sfb-wrap-multi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.sfb-wrap.sfb-wrap-multi .sfb-search-group {
+  flex: 1 1 240px;
+  min-width: 200px;
+  position: relative;
+}
+.sfb-wrap.sfb-wrap-multi .sfb-search-input {
+  width: 100%;
+  height: 40px;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.sfb-wrap.sfb-wrap-multi .sfb-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 1 auto;
+}
+.sfb-wrap.sfb-wrap-multi .sfb-select {
+  height: 40px !important;
+  min-width: 185px !important;
+  max-width: 260px;
+  padding: 0 2rem 0 0.75rem !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-color) !important;
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-size: 0.875rem !important;
+}
+.sfb-wrap.sfb-wrap-multi .sfb-select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+.sfb-wrap.sfb-wrap-multi .sfb-btn-add {
+  height: 40px;
+  width: 40px;
+  min-width: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sfb-wrap.sfb-wrap-multi .sfb-btn-secondary {
+  height: 40px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ── FOOTER INSTITUCIONAL COMPACTO Y HORIZONTAL (ESQUINA A ESQUINA) ── */
+#main-content {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100%;
+  padding: 0 !important;
+}
+.sbm-page-body {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+}
+@media (min-width: 768px) {
+  .sbm-page-body {
+    padding: 2.25rem 3rem;
+  }
+}
+@media (min-width: 1280px) {
+  .sbm-page-body {
+    padding: 2.5rem 4rem;
+    max-width: min(1440px, 96%);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+.sbm-footer {
+  flex-shrink: 0;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background-color: #0B0D10 !important;
+  border-top: 2px solid #39A900;
+  color: #FFFFFF !important;
+  font-size: 0.78rem;
+  padding: 0.7rem 1.5rem 0.6rem;
+  border-radius: 0 !important;
+}
+.sbm-footer-inner {
+  width: 100%;
+}
+.sbm-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+}
+.sbm-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sbm-footer-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.sbm-footer-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sbm-footer-title {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: #FFFFFF !important;
+}
+.sbm-footer-sub {
+  font-size: 0.76rem;
+  color: #E5E7EB !important;
+}
+.sbm-footer-sep {
+  color: rgba(255, 255, 255, 0.35) !important;
+  font-size: 0.75rem;
+}
+.sbm-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.sbm-footer-phone,
+.sbm-footer-nav a,
+.sbm-footer-nav button {
+  color: #FFFFFF !important;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+.sbm-footer-phone:hover,
+.sbm-footer-nav a:hover,
+.sbm-footer-nav button:hover {
+  color: #4ADE80 !important;
+  text-decoration: underline;
+}
+.sbm-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  font-size: 0.74rem;
+  color: #D1D5DB !important;
+}
+.sbm-footer i {
+  color: #4ADE80 !important;
+}
+html.dark-mode .modal-header .btn-close,
+body.dark-mode .modal-header .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ==========================================================================
+   REGLA 1: BOTONES PRINCIPALES, LLAMADAS A LA ACCIÓN (CTA) E INDICADORES DE FOCO
+   Verde Principal SENA (#39A900) con texto blanco (var(--text-on-primary))
+   ========================================================================== */
+.btn-primary,
+.btn-success,
+.btn-sbm-primary,
+.btn-primary-mine,
+.sfb-btn-primary,
+.sfb-btn-add,
+.gu-btn-filter,
+.gu-btn-edit,
+body.auth-page .btn-submit {
+  background: var(--color-primary) !important;
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 6px var(--border-focus) !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-primary:focus:not(:disabled),
+.btn-success:hover:not(:disabled),
+.btn-success:focus:not(:disabled),
+.btn-sbm-primary:hover:not(:disabled),
+.btn-primary-mine:hover:not(:disabled),
+.sfb-btn-primary:hover:not(:disabled),
+.sfb-btn-add:hover:not(:disabled),
+.gu-btn-filter:hover:not(:disabled),
+.gu-btn-edit:hover:not(:disabled),
+body.auth-page .btn-submit:hover:not(:disabled) {
+  background: var(--color-primary-hover) !important;
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+  color: var(--text-on-primary) !important;
+  box-shadow: 0 4px 12px var(--border-focus) !important;
+  transform: translateY(-1px);
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* Indicadores de foco accesibles WCAG (#39A900) */
+:focus-visible {
+  outline: 3px solid var(--color-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px var(--border-focus) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.sfb-search-input:focus,
+.sfb-select:focus,
+.sbm-search-input:focus,
+.config-input:focus,
+.gu-search-input:focus,
+.gu-select:focus,
+.search-input:focus,
+.inv-search-input:focus,
+.inv-cat-select:focus,
+body.auth-page .mine-input:focus,
+body.auth-page .input-group-mine:focus-within {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px var(--border-focus) !important;
+  outline: none !important;
+}
+
+.sfb-search-group:focus-within .sfb-search-icon,
+.sbm-search-inner:focus-within .sbm-search-icon {
+  color: var(--color-primary) !important;
+}
+
+.form-check-input:checked,
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+/* Paginación activa en DataTables y Bootstrap */
+.page-item.active .page-link,
+.paginate_button.current,
+div.dataTables_wrapper div.dataTables_paginate ul.pagination .page-item.active .page-link,
+div.dt-container div.dt-paging ul.pagination .page-item.active .page-link {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* ==========================================================================
+   REGLA 2: ENCABEZADOS (H1-H6), BARRAS DE NAVEGACIÓN (SIDEBAR/HEADER) Y FOOTER
+   Azul Institucional (#00324D) y Blanco (var(--text-on-primary))
+   ========================================================================== */
+h1, h2, h3,
+.h1, .h2, .h3,
+.page-title,
+.gu-title,
+.config-page-title,
+.config-card-title,
+.sbm-title-heading {
+  color: var(--color-secondary);
+}
+
+h4, h5, h6,
+.h4, .h5, .h6,
+.card-header h6,
+.card-header h5 {
+  color: var(--text-primary);
+}
+
+/* Mantener texto blanco en encabezados dentro de barras o modales oscuros */
+.modal-header.text-white h5,
+.modal-header.bg-primary h5,
+.modal-header.bg-success h5,
+.modal-header.bg-dark h5,
+.sbm-modal-header h5,
+header h1, header h2, header h3,
+aside h1, aside h2, aside h3 {
+  color: var(--text-on-primary) !important;
+}
+
+/* Sidebar / Barra de Navegación Lateral Institucional Verde SENA (#278144) */
+aside,
+aside#aside-sidebar {
+  background: var(--bg-sidebar) !important;
+  background-color: var(--bg-sidebar) !important;
+  border-right: 1px solid var(--bg-overlay) !important;
+}
+
+.aside-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--bg-overlay) !important;
+  color: var(--text-on-primary) !important;
+}
+
+.aside-header .sbm-logo-icon {
+  width: 38px !important;
+  height: 38px !important;
+  object-fit: contain !important;
+  filter: brightness(0) invert(1) !important;
+}
+
+.aside-brand-name {
+  color: var(--text-on-primary) !important;
+  font-weight: 500 !important;
+  font-size: 0.92rem !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+.aside-brand-sub {
+  color: var(--text-on-primary-muted) !important;
+  font-weight: 400 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+.aside-section-label,
+aside span.text-uppercase {
+  color: var(--text-on-primary-muted) !important;
+}
+
+aside .nav-link {
+  color: var(--text-on-primary) !important;
+  border-left: none !important;
+  border-radius: 10px !important;
+}
+
+aside .nav-link .nav-icon,
+aside .nav-link i {
+  stroke: var(--text-on-primary) !important;
+  color: var(--text-on-primary) !important;
+  opacity: 1 !important;
+}
+
+aside .nav-link:hover:not(.active) {
+  background: var(--bg-overlay) !important;
+  color: var(--text-on-primary) !important;
+  border-left: none !important;
+}
+
+aside .nav-link:hover:not(.active) .nav-icon,
+aside .nav-link:hover:not(.active) i {
+  stroke: var(--text-on-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+aside .nav-link.active {
+  background: var(--bg-surface) !important;
+  background-color: var(--bg-surface) !important;
+  border-left: none !important;
+  border-radius: 10px !important;
+  color: var(--text-emphasis) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px var(--shadow-color-md) !important;
+}
+
+aside .nav-link.active .nav-icon,
+aside .nav-link.active i,
+aside .nav-link.active span {
+  stroke: var(--color-primary-active) !important;
+  color: var(--text-emphasis) !important;
+}
+
+/* Header, Navbar y Footer */
+header,
+.navbar,
+footer {
+  background-color: var(--color-secondary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* Modales institucionales */
+.modal-header.bg-primary,
+.modal-header.bg-dark,
+.modal-header.bg-success,
+.sbm-modal-header {
+  background: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  border-bottom: 2px solid var(--color-primary-hover) !important;
+}
+
+.sbm-modal-avatar,
+.profile-avatar-circle {
+  background-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* Panel izquierdo en Login / Registro */
+body.auth-page .left-panel {
+  background-color: var(--color-secondary) !important;
+}
+
+body.auth-page .brand-text {
+  color: var(--text-on-primary) !important;
+}
+
+body.auth-page .brand-text span {
+  color: var(--color-primary) !important;
+}
+
+body.auth-page .brand-sub,
+body.auth-page .corner-note {
+  color: var(--text-on-primary-muted) !important;
+}
+
+body.auth-page .logo-box,
+body.auth-page .tab-btn.on {
+  background: var(--color-secondary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* ==========================================================================
+   REGLA 3: FONDOS GENERALES Y TARJETAS (var(--text-on-primary) y #F4F6F9)
+   Alternancia limpia para dar profundidad visual
+   ========================================================================== */
+body,
+main,
+.body-wrap {
+  background-color: var(--bg-main) !important;
+  color: var(--text-primary) !important;
+}
+
+body.auth-page .right-panel {
+  background-color: var(--bg-main) !important;
+  color: var(--text-primary) !important;
+}
+
+.card,
+.table-card,
+.kpi-card,
+.inv-kpi-card,
+.gu-card,
+.gu-filter-card,
+.gu-table-card,
+.config-card,
+.sfb-wrap,
+.modal-content {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+}
+
+.card-header {
+  background-color: var(--bg-surface) !important;
+}
+
+.card-footer,
+.modal-footer,
+.bg-light,
+.table-light,
+thead tr,
+.gu-table thead th,
+.quick-action-link,
+.recent-dev-row,
+.config-status-box,
+.sbm-child-row-wrapper {
+  background-color: var(--bg-main) !important;
+}
+
+tbody tr:hover,
+.table-hover > tbody > tr:hover > *,
+.gu-table tbody tr:hover td {
+  background-color: var(--bg-main) !important;
+}
+
+/* ==========================================================================
+   REGLA 4: BORDES DE TARJETAS, TABLAS E INPUTS (#D1D5DB)
+   ========================================================================== */
+.card,
+.table-card,
+.kpi-card,
+.inv-kpi-card,
+.gu-card,
+.gu-filter-card,
+.gu-table-card,
+.config-card,
+.sfb-wrap,
+.modal-content,
+.quick-action-link,
+.recent-dev-row,
+.config-status-box,
+.sbm-child-row-wrapper,
+.border {
+  border-color: var(--border-color) !important;
+}
+
+.card-header,
+.card-footer,
+.modal-header,
+.modal-footer,
+.border-bottom,
+.border-top,
+table,
+.table,
+th,
+td,
+thead tr,
+.gu-table thead th,
+.gu-table tbody td,
+.sfb-divider,
+hr {
+  border-color: var(--border-color) !important;
+}
+
+.form-control,
+.form-select,
+.sfb-search-input,
+.sfb-select,
+.sbm-search-input,
+.config-input,
+.gu-search-input,
+.gu-select,
+.search-input,
+.search-icon,
+.inv-search-input,
+.inv-cat-select,
+body.auth-page .input-group-mine,
+body.auth-page .mine-input,
+body.auth-page select.mine-input,
+body.auth-page .sel-btn {
+  border-color: var(--border-color) !important;
+  background-color: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+}
+
+body.auth-page .input-group-mine .mine-input,
+body.auth-page .input-group-mine .sel-btn {
+  background-color: transparent !important;
+}
+
+/* ==========================================================================
+   ACENTOS, ICONOS Y COMPONENTES COMPLEMENTARIOS SENA
+   (Reemplazo de azules brillantes por Verde SENA y Tonos Neutros)
+   ========================================================================== */
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+.text-info {
+  color: var(--color-secondary) !important;
+}
+
+.text-success {
+  color: var(--color-primary) !important;
+}
+
+.text-dark {
+  color: var(--text-primary) !important;
+}
+
+.bg-primary-subtle,
+.bg-light-primary {
+  background-color: var(--color-primary-soft) !important;
+  color: var(--color-primary-hover) !important;
+}
+
+.bg-info-subtle {
+  background-color: var(--color-secondary-soft) !important;
+  color: var(--color-secondary) !important;
+}
+
+.bg-success-subtle,
+.bg-light-success,
+.inv-kpi-icon.green,
+.inv-kpi-icon.blue,
+.quick-action-icon.icon-blue,
+.quick-action-icon.icon-green {
+  background-color: var(--color-primary-soft) !important;
+  color: var(--color-primary) !important;
+}
+
+.inv-kpi-card.accent-blue,
+.kpi-accent-blue {
+  border-left-color: var(--color-secondary) !important;
+}
+
+.inv-kpi-card.accent-green,
+.kpi-accent-green {
+  border-left-color: var(--color-primary) !important;
+}
+
+/* Botones secundarios y ghost en verde SENA / neutro */
+.btn-outline-mine {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: 1.5px solid var(--border-color) !important;
+}
+.btn-outline-mine i {
+  color: var(--color-primary) !important;
+}
+.btn-outline-mine:hover {
+  background: var(--bg-main) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary-hover) !important;
+}
+
+.btn-ghost {
+  background: var(--color-primary-soft) !important;
+  color: var(--color-primary-hover) !important;
+  border: 1px solid var(--border-primary) !important;
+}
+.btn-ghost i {
+  color: var(--color-primary) !important;
+}
+.btn-ghost:hover {
+  background: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+.btn-ghost:hover i {
+  color: var(--text-on-primary) !important;
+}
+
+/* Números tabulares */
+.tabular-nums,
+table td,
+.kpi-num,
+.font-monospace,
+.dataTables_info,
+.badge-stock {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Badges de estado (WCAG AA) */
+.badge-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: var(--sbm-radius-pill, 9999px) !important;
+  padding: 3px 10px !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em;
+  font-family: var(--sbm-font-sans);
+  text-transform: none;
+}
+
+.badge-state::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.badge-state.badge-aprobada,
+.badge-state.badge-devuelto,
+.badge-state.badge-approved,
+.sbm-badge-disponible {
+  background-color: var(--status-success-bg) !important;
+  color: var(--status-success-text) !important;
+  border: 1px solid var(--status-success-border) !important;
+}
+.badge-state.badge-aprobada::before,
+.badge-state.badge-devuelto::before,
+.badge-state.badge-approved::before {
+  background-color: var(--color-primary) !important;
+}
+
+.badge-state.badge-pendiente,
+.badge-state.badge-entregado,
+.badge-state.badge-pending,
+.badge-state.badge-parcial,
+.sbm-badge-critico {
+  background-color: var(--status-warning-bg) !important;
+  color: var(--status-warning-text) !important;
+  border: 1px solid var(--status-warning-border) !important;
+}
+.badge-state.badge-pendiente::before,
+.badge-state.badge-entregado::before,
+.badge-state.badge-pending::before,
+.badge-state.badge-parcial::before {
+  background-color: var(--status-warning) !important;
+}
+
+.badge-state.badge-rechazada,
+.badge-state.badge-vencido,
+.badge-state.badge-cancelado,
+.badge-state.badge-atrasado,
+.badge-state.badge-rejected,
+.sbm-badge-agotado {
+  background-color: var(--status-danger-bg) !important;
+  color: var(--status-danger-text) !important;
+  border: 1px solid var(--status-danger-border) !important;
+}
+.badge-state.badge-rechazada::before,
+.badge-state.badge-vencido::before,
+.badge-state.badge-cancelado::before,
+.badge-state.badge-atrasado::before,
+.badge-state.badge-rejected::before {
+  background-color: var(--status-danger) !important;
+}
+
+/* Botones de acción unificados en tablas (36x36px) */
+.sbm-actions-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.sbm-action-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-main);
+  color: var(--color-secondary);
+  font-size: 1rem;
+  transition: all 0.15s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.sbm-action-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px var(--shadow-color);
+}
+
+.sbm-btn-view {
+  color: var(--color-secondary);
+  background-color: var(--bg-main);
+  border-color: var(--border-color);
+}
+.sbm-btn-view:hover:not(:disabled) {
+  background-color: var(--color-secondary);
+  color: var(--text-on-primary);
+  border-color: var(--color-secondary);
+}
+
+.sbm-btn-edit {
+  color: var(--color-primary-hover);
+  background-color: var(--color-primary-soft);
+  border-color: var(--border-primary);
+}
+.sbm-btn-edit:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  border-color: var(--color-primary);
+}
+
+.sbm-btn-success {
+  color: var(--color-primary-hover);
+  background-color: var(--color-primary-soft);
+  border-color: var(--border-primary);
+}
+.sbm-btn-success:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  border-color: var(--color-primary);
+}
+
+.sbm-btn-danger {
+  color: var(--status-danger-text);
+  background-color: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+}
+.sbm-btn-danger:hover:not(:disabled) {
+  background-color: var(--status-danger);
+  color: var(--text-on-primary);
+  border-color: var(--status-danger);
+}
+
+.sbm-btn-print {
+  color: var(--color-secondary);
+  background-color: var(--bg-main);
+  border-color: var(--border-color);
+  text-decoration: none;
+}
+.sbm-btn-print:hover:not(:disabled) {
+  background-color: var(--color-secondary);
+  color: var(--text-on-primary);
+  border-color: var(--color-secondary);
+}
+
+/* DataTables control responsive (+) */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr > td.dtr-control:before {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-color: var(--color-primary);
+  color: var(--text-on-primary);
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  margin-right: 8px;
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent > td.dtr-control:before {
+  content: "−";
+  background-color: var(--color-secondary);
+  color: var(--text-on-primary);
+}
+
+
+/* ==========================================================================
+   REFRACTORIZACIÓN Y HOMOLOGACIÓN SENA (VERDE INSTITUCIONAL #39A900)
+   Eliminación total de tonos azules y alineación WCAG AA/AAA
+   ========================================================================== */
+
+/* 1. Clases Bootstrap 5 Primarias -> Verde SENA (#39A900) */
+.bg-primary,
+.bg-primary-subtle,
+.bg-light-primary {
+  background-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+.text-primary,
+a.text-primary,
+.link-primary {
+  color: var(--color-primary) !important;
+}
+
+.text-primary:hover,
+a.text-primary:hover,
+.link-primary:hover {
+  color: var(--color-primary-hover) !important;
+}
+
+.border-primary {
+  border-color: var(--color-primary) !important;
+}
+
+.btn-primary {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  box-shadow: 0 2px 6px var(--border-focus) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+  color: var(--text-on-primary) !important;
+  box-shadow: 0 4px 12px var(--border-focus) !important;
+}
+
+.btn-outline-primary {
+  color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+/* 2. Aside / Barra Lateral de Navegación (Logo SENA, Fondo Verde SENA e Ítem Activo Blanco) */
+aside .nav-link:hover:not(.active),
+aside .aside-nav a:hover:not(.active),
+.aside-nav .nav-link:hover:not(.active) {
+  color: var(--text-on-primary) !important;
+  background: var(--bg-overlay) !important;
+  border-left: none !important;
+}
+
+aside .nav-link:hover:not(.active) .nav-icon,
+aside .nav-link:hover:not(.active) i {
+  stroke: var(--text-on-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+aside .nav-link.active,
+aside .aside-nav .nav-link.active,
+aside .aside-nav a.active,
+.aside-nav .nav-link.active {
+  background: var(--bg-surface) !important;
+  background-color: var(--bg-surface) !important;
+  border-left: none !important;
+  border-radius: 10px !important;
+  color: var(--text-emphasis) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px var(--shadow-color-md) !important;
+}
+
+aside .nav-link.active .nav-icon,
+aside .nav-link.active i,
+aside .aside-nav a.active .nav-icon,
+aside .aside-nav a.active i {
+  stroke: var(--color-primary-active) !important;
+  color: var(--text-emphasis) !important;
+}
+
+aside .badge,
+.aside-badge {
+  background: var(--border-focus) !important;
+  color: var(--border-primary) !important;
+}
+
+/* 3. Wizard (Préstamos y Devoluciones) */
+.wizard-step-dot:not(:last-child)::after {
+  background: var(--border-focus) !important;
+}
+
+.wizard-step-dot.wizard-done:not(:last-child)::after,
+.dev-wiz-step-dot.dev-wiz-done:not(:last-child)::after {
+  background: var(--color-primary) !important;
+}
+
+.wizard-dot-circle,
+.dev-wiz-dot-circle {
+  border-color: var(--border-focus) !important;
+}
+
+.wizard-step-dot.wizard-active .wizard-dot-circle,
+.dev-wiz-step-dot.dev-wiz-active .dev-wiz-dot-circle {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  box-shadow: 0 0 0 4px var(--border-focus) !important;
+}
+
+.wizard-step-dot.wizard-done .wizard-dot-circle,
+.dev-wiz-step-dot.dev-wiz-done .dev-wiz-dot-circle {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+.wizard-step-dot.wizard-active .wizard-dot-label,
+.wizard-step-dot.wizard-done .wizard-dot-label,
+.dev-wiz-step-dot.dev-wiz-active .dev-wiz-dot-label,
+.dev-wiz-step-dot.dev-wiz-done .dev-wiz-dot-label {
+  color: var(--color-primary) !important;
+  font-weight: 700 !important;
+}
+
+.dev-wiz-sec-label {
+  color: var(--color-primary) !important;
+  border-bottom-color: var(--border-focus) !important;
+}
+
+.dev-wiz-sec-label svg {
+  color: var(--color-primary) !important;
+}
+
+/* 4. Estados Interactivos (Focus, Hover, Box-shadow suave) */
+:focus-visible {
+  outline: 3px solid var(--color-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px var(--border-focus) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.sfb-search-input:focus,
+.sfb-select:focus,
+.sbm-search-input:focus,
+.config-input:focus,
+.gu-search-input:focus,
+.gu-select:focus,
+.search-input:focus,
+.inv-search-input:focus,
+.inv-cat-select:focus,
+.dev-wiz-search-input:focus,
+.dev-wiz-scanner-input:focus,
+.dev-wiz-textarea:focus,
+body.auth-page .mine-input:focus,
+body.auth-page .input-group-mine:focus-within {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px var(--border-focus) !important;
+}
+
+.form-check-input:checked {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.form-check-input:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 0.25rem var(--border-focus) !important;
+}
+
+/* Paginación activa */
+.page-item.active .page-link,
+div.dataTables_wrapper div.dataTables_paginate ul.pagination .page-item.active .page-link,
+div.dt-container div.dt-paging ul.pagination .page-item.active .page-link {
+  background-color: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--text-on-primary) !important;
+  box-shadow: 0 2px 6px var(--border-focus) !important;
+}
+
+/* ==========================================================================
+   MODO OSCURO GLOBAL: ALTO CONTRASTE EN TODOS LOS MÓDULOS Y TARJETAS
+   ========================================================================== */
+html.dark-mode .bg-white,
+body.dark-mode .bg-white,
+[data-theme="dark"] .bg-white {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-mode .bg-light,
+body.dark-mode .bg-light,
+[data-theme="dark"] .bg-light,
+html.dark-mode .table-light,
+body.dark-mode .table-light,
+[data-theme="dark"] .table-light {
+  background-color: var(--bg-surface-alt) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark-mode .card,
+body.dark-mode .card,
+[data-theme="dark"] .card,
+html.dark-mode .table-card,
+body.dark-mode .table-card,
+[data-theme="dark"] .table-card,
+html.dark-mode .kpi-card,
+body.dark-mode .kpi-card,
+[data-theme="dark"] .kpi-card,
+html.dark-mode .inv-kpi-card,
+body.dark-mode .inv-kpi-card,
+[data-theme="dark"] .inv-kpi-card,
+html.dark-mode .gu-card,
+body.dark-mode .gu-card,
+[data-theme="dark"] .gu-card,
+html.dark-mode .gu-table-card,
+body.dark-mode .gu-table-card,
+[data-theme="dark"] .gu-table-card {
+  background-color: var(--bg-surface) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #F3F4F6 !important;
+}
+
+html.dark-mode .card-header,
+body.dark-mode .card-header,
+[data-theme="dark"] .card-header,
+html.dark-mode .card-title,
+body.dark-mode .card-title,
+[data-theme="dark"] .card-title,
+html.dark-mode .card-header h1,
+html.dark-mode .card-header h2,
+html.dark-mode .card-header h3,
+html.dark-mode .card-header h4,
+html.dark-mode .card-header h5,
+html.dark-mode .card-header h6,
+body.dark-mode .card-header h1,
+body.dark-mode .card-header h2,
+body.dark-mode .card-header h3,
+body.dark-mode .card-header h4,
+body.dark-mode .card-header h5,
+body.dark-mode .card-header h6,
+html.dark-mode .text-dark,
+body.dark-mode .text-dark,
+[data-theme="dark"] .text-dark,
+html.dark-mode h1, html.dark-mode h2, html.dark-mode h3,
+html.dark-mode h4, html.dark-mode h5, html.dark-mode h6,
+body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
+body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 {
+  color: #F9FAFB !important;
+}
+
+html.dark-mode .text-secondary,
+body.dark-mode .text-secondary,
+[data-theme="dark"] .text-secondary,
+html.dark-mode .text-muted,
+body.dark-mode .text-muted,
+[data-theme="dark"] .text-muted,
+html.dark-mode .kpi-title-label,
+body.dark-mode .kpi-title-label,
+html.dark-mode .inv-kpi-label,
+body.dark-mode .inv-kpi-label,
+html.dark-mode .gu-subtitle,
+body.dark-mode .gu-subtitle {
+  color: #CBD5E1 !important;
+}
+
+html.dark-mode .table,
+body.dark-mode .table,
+[data-theme="dark"] .table,
+html.dark-mode .table td,
+body.dark-mode .table td {
+  color: #F3F4F6 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark-mode .table thead th,
+body.dark-mode .table thead th,
+[data-theme="dark"] .table thead th {
+  background-color: #1A1F26 !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark-mode .btn-ghost,
+body.dark-mode .btn-ghost,
+html.dark-mode .btn-light,
+body.dark-mode .btn-light,
+html.dark-mode .btn-outline-secondary,
+body.dark-mode .btn-outline-secondary {
+  color: #E2E8F0 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html.dark-mode .btn-light,
+body.dark-mode .btn-light {
+  background-color: #1E242D !important;
+}
+
+html.dark-mode .bg-primary-subtle,
+body.dark-mode .bg-primary-subtle,
+html.dark-mode .bg-success-subtle,
+body.dark-mode .bg-success-subtle {
+  color: #4ADE80 !important;
+}
+
+html.dark-mode .bg-info-subtle,
+body.dark-mode .bg-info-subtle {
+  color: #38BDF8 !important;
+}
+
+html.dark-mode .bg-warning-subtle,
+body.dark-mode .bg-warning-subtle {
+  color: #FBBF24 !important;
+}
+
+html.dark-mode .bg-danger-subtle,
+body.dark-mode .bg-danger-subtle {
+  color: #F87171 !important;
+}

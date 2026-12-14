@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+{% endblock css %}
+
+{% block content %}
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-dismissible fade show d-flex align-items-center gap-2 sbm-alert {% if 'error' in message.tags %}alert-danger sbm-alert-error{% elif 'warning' in message.tags %}alert-warning sbm-alert-warning{% elif 'info' in message.tags %}alert-info sbm-alert-info{% else %}alert-success sbm-alert-success{% endif %}" role="alert">
+  {% if 'error' in message.tags %}
+  <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+  {% elif 'warning' in message.tags %}
+  <i class="bi bi-exclamation-circle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+  {% elif 'info' in message.tags %}
+  <i class="bi bi-info-circle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+  {% else %}
+  <i class="bi bi-check-circle-fill fs-5 flex-shrink-0" aria-hidden="true"></i>
+  {% endif %}
+  <span class="fw-semibold">{{ message }}</span>
+  <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- ══ TARJETAS KPI ══ -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-lg-6">
+    <div class="card p-3 border-0 shadow-sm bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6 class="text-muted fw-normal mb-1">Total Almacenes</h6>
+          <h3 class="fw-bold mb-0">{{ total_almacenes }}</h3>
+        </div>
+        <div class="icon-shape bg-primary-subtle text-primary rounded-circle p-3 d-flex align-items-center justify-content-center">
+          <i class="bi bi-building fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-lg-6">
+    <div class="card p-3 border-0 shadow-sm bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6 class="text-muted fw-normal mb-1">Total Estantes</h6>
+          <h3 class="fw-bold mb-0">{{ total_estantes }}</h3>
+        </div>
+        <div class="icon-shape bg-success-subtle text-success rounded-circle p-3 d-flex align-items-center justify-content-center">
+          <i class="bi bi-layout-three-columns fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BARRA DE FILTROS DE ALMACENES ══ -->
+<div class="sfb-wrap sfb-wrap-multi mb-4">
+  <div class="sfb-search-group">
+    <i class="bi bi-search sfb-search-icon"></i>
+    <input type="text" id="almacenes-busqueda" class="sfb-search-input"
+           placeholder="Buscar almacén por nombre, ubicación o dimensiones…"
+           aria-label="Buscar almacén por nombre, ubicación o dimensiones"
+           autocomplete="off">
+  </div>
+
+  <div class="sfb-divider"></div>
+
+  <select id="almacenes-filtro-ubicacion" class="sfb-select" aria-label="Filtrar por ubicación">
+    <option value="">— Todas las Ubicaciones —</option>
+    {% for ubi in ubicaciones_unicas %}
+    <option value="{{ ubi }}">{{ ubi }}</option>
+    {% endfor %}
+    <option value="__sin_ubicacion__">Sin ubicación especificada</option>
+  </select>
+
+  <select id="almacenes-filtro-estantes" class="sfb-select" aria-label="Filtrar por cantidad de estantes">
+    <option value="">— Cantidad de Estantes —</option>
+    <option value="0">Sin estantes (0)</option>
+    <option value="1+">Con estantes (1 o más)</option>
+    <option value="3+">3 o más estantes</option>
+  </select>
+
+  <div class="sfb-divider"></div>
+
+  <button type="button" id="btn-buscar-almacenes" class="sfb-btn-primary sbm-btn-search" title="Buscar almacenes">
+    <i class="bi bi-search"></i> Buscar
+  </button>
+  <button type="button" id="btn-limpiar-almacenes" class="sfb-btn-secondary" title="Limpiar filtros">
+    <i class="bi bi-x-circle"></i> Limpiar
+  </button>
+</div>
+
+<div class="card table-card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+  <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <div class="p-2 rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center sbm-icon-box-34">
+        <i class="bi bi-building fs-5"></i>
+      </div>
+      <div>
+        <h6 class="fw-bold mb-0 text-dark">Almacenes registrados</h6>
+        <small class="text-muted">Control y gestión de bodegas y centros de acopio</small>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace small">
+        <i class="bi bi-layers me-1 text-primary"></i>{{ almacenes|length }} registro{{ almacenes|length|pluralize }}
+      </span>
+      {% if es_admin %}
+      <button type="button" class="btn btn-success btn-sm rounded-pill px-3 d-flex align-items-center gap-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#modalAlmacen" title="Registrar un nuevo almacén">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nuevo Almacén</span>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="table-responsive px-3 pb-3 pt-2">
+    <table class="table table-hover align-middle datatable-custom w-100" id="almacenes-table">
+      <thead class="table-light">
+        <tr class="text-secondary small fw-bold text-uppercase th-tracking">
+          <th class="text-center th-w-60" data-priority="1"># ID</th>
+          <th data-priority="1">Nombre del Almacén</th>
+          <th data-priority="2">Ubicación</th>
+          <th data-priority="3">Dimensiones</th>
+          <th class="text-center" data-priority="1">Estantes</th>
+          <th class="text-center th-w-140" data-priority="1">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for almacen in almacenes %}
+        <tr
+          data-alm-id="{{ almacen.pk }}"
+          data-alm-nombre="{{ almacen.nombre|escapejs }}"
+          data-alm-ubicacion="{{ almacen.ubicacion|default:'' }}"
+          data-alm-estantes-count="{{ almacen.estantes.count|default:0 }}"
+          data-alm-dimensiones="{{ almacen.dimensiones|default:''|escapejs }}"
+        >
+          <!-- ID -->
+          <td class="text-center">
+            <span class="badge bg-light text-secondary border font-monospace px-2 py-1">
+              #{{ almacen.pk }}
+            </span>
+          </td>
+
+          <!-- Nombre -->
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0 sbm-icon-box-36">
+                <i class="bi bi-building fs-6"></i>
+              </div>
+              <div>
+                <a href="{% url 'detalle_almacen' almacen.pk %}" class="fw-bold text-dark text-decoration-none d-inline-flex align-items-center gap-1">
+                  {{ almacen.nombre }}
+                  <i class="bi bi-box-arrow-up-right extra-small text-muted"></i>
+                </a>
+                <div class="text-muted extra-small font-monospace fs-xs">
+                  ID: #{{ almacen.pk }}
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <!-- Ubicación -->
+          <td>
+            {% if almacen.ubicacion %}
+            <span class="badge bg-light text-dark border px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1 shadow-xs fs-sm-badge">
+              <i class="bi bi-geo-alt-fill text-danger"></i>
+              <span>{{ almacen.ubicacion }}</span>
+            </span>
+            {% else %}
+            <span class="text-muted small fst-italic">Sin ubicación especificada</span>
+            {% endif %}
+          </td>
+
+          <!-- Dimensiones -->
+          <td>
+            {% if almacen.dimensiones %}
+            <span class="badge bg-light text-secondary border px-2 py-1 font-monospace fs-sm-badge">
+              <i class="bi bi-arrows-fullscreen text-primary me-1"></i>{{ almacen.dimensiones }}
+            </span>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Estantes -->
+          <td class="text-center">
+            <a href="{% url 'detalle_almacen' almacen.pk %}" class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1 text-decoration-none" title="Ver estantes de {{ almacen.nombre }}">
+              <i class="bi bi-layout-three-columns"></i>
+              <span>{{ almacen.estantes.count|default:0 }} estante{{ almacen.estantes.count|pluralize }}</span>
+            </a>
+          </td>
+
+          <!-- Acciones -->
+          <td class="text-center text-nowrap">
+            <div class="sbm-actions-group justify-content-center">
+              <button type="button" class="sbm-action-btn sbm-btn-view" data-bs-toggle="tooltip" data-bs-placement="top" title="Ver detalles de {{ almacen.nombre }}" aria-label="Ver detalles de {{ almacen.nombre }}"
+                      onclick="window.mostrarModalDetalles({
+                        title: '{{ almacen.nombre|escapejs }}',
+                        subtitle: 'Almacén #{{ almacen.pk }}',
+                        badge: 'ALMACÉN',
+                        icon: 'bi-building',
+                        fields: [
+                          { label: 'Identificador', value: '#{{ almacen.pk }}' },
+                          { label: 'Nombre del Almacén', value: '{{ almacen.nombre|escapejs }}' },
+                          { label: 'Ubicación Física', value: '{{ almacen.ubicacion|default:"Sin ubicación especificada"|escapejs }}' },
+                          { label: 'Dimensiones / Capacidad', value: '{{ almacen.dimensiones|default:"No especificado"|escapejs }}' },
+                          { label: 'Estantes Instalados', value: '{{ almacen.estantes.count|default:0 }} estante{{ almacen.estantes.count|pluralize }}', isBadge: true, badgeClass: 'bg-info-subtle text-info border border-info-subtle' }
+                        ]
+                      })">
+                <i class="bi bi-eye"></i>
+              </button>
+              {% if es_admin %}
+              <button type="button" class="sbm-action-btn sbm-btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="Modificar {{ almacen.nombre }}" aria-label="Modificar {{ almacen.nombre }}" onclick="abrirEditarAlmacen('{{ almacen.pk }}','{{ almacen.nombre|escapejs }}','{{ almacen.ubicacion|default:''|escapejs }}','{{ almacen.dimensiones|default:''|escapejs }}')">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="sbm-action-btn sbm-btn-danger" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar {{ almacen.nombre }}" aria-label="Eliminar {{ almacen.nombre }}" onclick="abrirEliminarAlmacen('{{ almacen.pk }}','{{ almacen.nombre|escapejs }}')">
+                <i class="bi bi-trash"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-5 text-muted">
+            <i class="bi bi-building display-6 d-block mb-2 opacity-50"></i>
+            <h6 class="fw-semibold">No hay almacenes registrados</h6>
+            <p class="small text-muted mb-0">Usa el botón <strong>Nuevo Almacén</strong> para crear la primera bodega.</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ Modal Crear ══ -->
+<div class="modal fade" id="modalAlmacen" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>Registrar Nuevo Almacén</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{% url 'almacenes' %}">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="crear">
+        <div class="modal-body p-4">
+
+          {% if form.errors %}
+          <div class="alert alert-danger py-2 fs-7 mb-3">
+            {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+            <div><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}</div>
+            {% endfor %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="id_nombre" class="form-label text-muted fw-bold small uppercase mb-1">Nombre *</label>
+              {{ form.nombre }}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="id_ubicacion" class="form-label text-muted fw-bold small uppercase mb-1">Ubicación</label>
+              {{ form.ubicacion }}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="id_dimensiones" class="form-label text-muted fw-bold small uppercase mb-1">Dimensiones</label>
+              {{ form.dimensiones }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light border-0 px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success rounded-pill px-4">Guardar Almacén</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Modal Editar ══ -->
+<div class="modal fade" id="modalEditarAlmacen" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Modificar Almacén</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{% url 'almacenes' %}">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="editar">
+        <input type="hidden" name="almacen_id" id="edit_almacen_id">
+        <div class="modal-body p-4">
+
+          {% if form_editar.errors %}
+          <div class="alert alert-danger py-2 fs-7 mb-3">
+            {% for field, errors in form_editar.errors.items %}
+            {% for error in errors %}
+            <div><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}</div>
+            {% endfor %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="edit_almacen_nombre" class="form-label text-muted fw-bold small uppercase mb-1">Nombre *</label>
+              <input type="text" name="nombre" id="edit_almacen_nombre" class="form-control" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="edit_almacen_ubicacion" class="form-label text-muted fw-bold small uppercase mb-1">Ubicación</label>
+              <input type="text" name="ubicacion" id="edit_almacen_ubicacion" class="form-control">
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="edit_almacen_dimensiones" class="form-label text-muted fw-bold small uppercase mb-1">Dimensiones</label>
+              <input type="text" name="dimensiones" id="edit_almacen_dimensiones" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light border-0 px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Actualizar Datos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Modal Eliminar ══ -->
+<div class="modal fade" id="modalEliminarAlmacen" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-bold"><i class="bi bi-trash me-2"></i>Eliminar Almacén</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <p class="mb-2">¿Estás seguro de eliminar el almacén?</p>
+        <p id="eliminar_almacen_nombre" class="fw-bold text-danger fs-5"></p>
+        <p class="text-muted small mb-0">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer bg-light border-0 px-4 py-3">
+        <form method="POST" action="{% url 'almacenes' %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="eliminar">
+          <input type="hidden" name="almacen_id" id="eliminar_almacen_id">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4">Sí, eliminar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Scripts ══ -->
+{% if show_modal %}
+<script>
+  window.addEventListener('load', function () {
+    var modalEl = document.getElementById('modalAlmacen');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  });
+</script>
+{% endif %}
+
+{% if show_modal_editar %}
+<script>
+  window.addEventListener('load', function () {
+    document.getElementById('edit_almacen_id').value          = '{{ request.POST.almacen_id|escapejs }}';
+    document.getElementById('edit_almacen_nombre').value      = '{{ request.POST.nombre|escapejs }}';
+    document.getElementById('edit_almacen_ubicacion').value   = '{{ request.POST.ubicacion|escapejs }}';
+    document.getElementById('edit_almacen_dimensiones').value = '{{ request.POST.dimensiones|escapejs }}';
+    var modalEl = document.getElementById('modalEditarAlmacen');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  });
+</script>
+{% endif %}
+
+<script>
+  function abrirEditarAlmacen(pk, nombre, ubicacion, dimensiones) {
+    document.getElementById('edit_almacen_id').value          = pk;
+    document.getElementById('edit_almacen_nombre').value      = nombre;
+    document.getElementById('edit_almacen_ubicacion').value   = ubicacion;
+    document.getElementById('edit_almacen_dimensiones').value = dimensiones;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarAlmacen')).show();
+  }
+
+  function abrirEliminarAlmacen(pk, nombre) {
+    document.getElementById('eliminar_almacen_id').value           = pk;
+    document.getElementById('eliminar_almacen_nombre').textContent = '"' + nombre + '"';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEliminarAlmacen')).show();
+  }
+</script>
+
+{% endblock %}
+
+{% block js %}
+<script defer src="{% static 'js/tables/almacenamiento_table.js' %}?v=3"></script>
+{% endblock js %}

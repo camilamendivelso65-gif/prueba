@@ -1,0 +1,932 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% load static %}
+
+{% block content %}
+{# ══ MENSAJES ══ #}
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-dismissible fade show d-flex align-items-center gap-2 mb-3 {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="alert">
+  {{ message }}
+  <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
+{% endfor %}
+{% endif %}
+
+{# ══ CABECERA ══ #}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h5 class="fw-bold mb-0">Mis Préstamos</h5>
+    <p class="mb-0 small text-muted">
+      {% if usuario %}{{ usuario.nombre_completo|default:usuario.documento }}{% else %}Invitado{% endif %}
+      {% if usuario.numero_documento %}<span class="font-monospace opacity-75">· {{ usuario.numero_documento }}</span>{% endif %}
+      {% if es_instructor or request.session.usuario_rol|lower == 'instructor' %}
+      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-2"><i class="bi bi-person-badge-fill me-1"></i>Instructor SENA</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    {% if es_instructor or request.session.usuario_rol|lower == 'instructor' %}
+    <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalPrestamoGrupalInstructor">
+      <i class="bi bi-people-fill"></i>
+      <span>Préstamo Grupal (Mina)</span>
+    </button>
+    <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalSolicitar">
+      <i class="bi bi-plus-circle"></i> Solicitud Individual
+    </button>
+    {% else %}
+    <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalSolicitar">
+      <i class="bi bi-plus-circle"></i> Nueva solicitud
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+{# ══ KPI CARDS ══ #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card h-100 p-3 text-center border-0 shadow-sm">
+      <div class="text-muted small fw-semibold">Total</div>
+      <div class="fs-4 fw-bold text-dark">{{ total_prestamos }}</div>
+      <div class="text-muted small">solicitados</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100 p-3 text-center border-0 shadow-sm">
+      <div class="text-muted small fw-semibold">Activos</div>
+      <div class="fs-4 fw-bold text-primary">{{ total_activos|default:0 }}</div>
+      <div class="text-muted small">en tu poder</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100 p-3 text-center border-0 shadow-sm {% if proximos_vencer > 0 %}border-warning{% endif %}">
+      <div class="text-muted small fw-semibold">Próx. vencer</div>
+      <div class="fs-4 fw-bold {% if proximos_vencer > 0 %}text-warning{% else %}text-muted{% endif %}">{{ proximos_vencer|default:0 }}</div>
+      <div class="text-muted small">en 3 días</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card h-100 p-3 text-center border-0 shadow-sm {% if vencidos_count > 0 %}border-danger{% endif %}">
+      <div class="text-muted small fw-semibold">Vencidos</div>
+      <div class="fs-4 fw-bold {% if vencidos_count > 0 %}text-danger{% else %}text-muted{% endif %}">{{ vencidos_count|default:0 }}</div>
+      <div class="text-muted small">requieren atención</div>
+    </div>
+  </div>
+</div>
+
+{# ══ FILTROS ══ #}
+<div class="sfb-wrap mb-3">
+  <div class="sfb-pill-group">
+    <button class="sfb-pill active" data-filter="todos" onclick="puFiltrar('todos', this)">
+      Todos <span class="sfb-pill-badge">{{ total_prestamos }}</span>
+    </button>
+    <button class="sfb-pill" data-filter="activo" onclick="puFiltrar('activo', this)">
+      Activos
+    </button>
+    <button class="sfb-pill" data-filter="pendiente" onclick="puFiltrar('pendiente', this)">
+      Pendientes
+    </button>
+    <button class="sfb-pill" data-filter="devuelto" onclick="puFiltrar('devuelto', this)">
+      Devueltos
+    </button>
+  </div>
+</div>
+
+
+{# ══ TABLA DE PRÉSTAMOS ══ #}
+{% if all_prestamos %}
+<div class="card table-card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+  <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <div class="p-2 rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center sbm-icon-box-34">
+        <i class="bi bi-journal-check fs-5"></i>
+      </div>
+      <div>
+        <h6 class="fw-bold mb-0 text-dark">Mis solicitudes de préstamo</h6>
+        <small class="text-muted">Historial y estado en tiempo real de tus préstamos solicitados</small>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace small">
+        <i class="bi bi-layers me-1 text-primary"></i>{{ total_prestamos }} registro{{ total_prestamos|pluralize }}
+      </span>
+      <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 d-flex align-items-center gap-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#modalSolicitar">
+        <i class="bi bi-plus-lg"></i>
+        <span>Solicitar Préstamo</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="table-responsive px-3 pb-3 pt-2">
+    <table class="table table-hover align-middle mb-0 w-100" id="pu-tabla">
+      <thead class="table-light">
+        <tr class="text-secondary small fw-bold text-uppercase th-tracking">
+          <th class="text-center th-w-40" data-priority="1"></th>
+          <th class="text-center th-w-60" data-priority="1"># ID</th>
+          <th data-priority="1">Herramientas Solicitadas</th>
+          <th class="text-center" data-priority="1">Estado</th>
+          <th class="text-center" data-priority="2">Fecha</th>
+          <th class="text-center" data-priority="3">Ficha SENA</th>
+          <th class="text-center th-w-70" data-priority="1">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in all_prestamos %}
+        <tr class="pu-row cursor-pointer" data-estado="{{ p.estado }}" onclick="if(!event.target.closest('button') && !event.target.closest('a')) { $('#pu-detail-{{ p.pk }}').collapse('toggle'); }">
+          <!-- Expandir -->
+          <td class="text-center">
+            <button type="button" data-bs-toggle="collapse" data-bs-target="#pu-detail-{{ p.pk }}" class="btn btn-sm btn-light border rounded-circle btn-toggle-details shadow-xs sbm-icon-box-28" aria-label="Expandir préstamo #{{ p.pk }}">
+              <i class="bi bi-chevron-right pu-chevron sbm-chevron-transition"></i>
+            </button>
+          </td>
+
+          <!-- ID -->
+          <td class="text-center">
+            <span class="badge bg-light text-secondary border font-monospace px-2 py-1">
+              #{{ p.pk }}
+            </span>
+          </td>
+
+          <!-- Herramientas -->
+          <td>
+            {% if p.es_grupal_instructor %}
+            <div class="mb-1">
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                <i class="bi bi-people-fill me-1"></i>Grupal Instructor ({{ p.total_aprendices }} aprendices)
+              </span>
+            </div>
+            {% endif %}
+            <div class="d-flex flex-wrap gap-1 align-items-center max-w-320">
+              {% for item in p.detalles.all %}
+              <span class="badge bg-light text-dark border px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1 shadow-xs badge-item-tool" title="{{ item.herramienta.nombre }}">
+                <i class="bi bi-tools text-primary"></i>
+                <span class="text-truncate max-w-140">{{ item.herramienta.nombre }}</span>
+                <span class="badge bg-primary text-white rounded-pill ms-1 px-1">×{{ item.cantidad }}</span>
+              </span>
+              {% empty %}
+              <span class="text-muted small fst-italic">Sin herramientas</span>
+              {% endfor %}
+            </div>
+          </td>
+
+          <!-- Estado -->
+          <td class="text-center">
+            {% if p.estado == 'PENDIENTE' or p.estado == 'pendiente' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <i class="bi bi-hourglass-split"></i> Pendiente
+              </span>
+            {% elif p.estado == 'ENTREGADO' or p.estado == 'entregado' or p.estado == 'activo' %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <i class="bi bi-box-seam"></i> Entregado
+              </span>
+            {% elif p.estado == 'PARCIAL' or p.estado == 'parcial' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <i class="bi bi-clock-history"></i> Parcial
+              </span>
+            {% elif p.estado == 'DEVUELTO' or p.estado == 'devuelto' %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <i class="bi bi-check-circle-fill"></i> Devuelto
+              </span>
+            {% elif p.estado == 'CANCELADO' or p.estado == 'cancelado' or p.estado == 'rechazado' %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <i class="bi bi-x-circle-fill"></i> Cancelado
+              </span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-pill">
+                {{ p.get_estado_display }}
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Fecha -->
+          <td class="text-center text-nowrap">
+            <div class="d-inline-flex align-items-center gap-1 text-secondary font-monospace small px-2 py-1 rounded bg-light border">
+              <i class="bi bi-calendar3 text-muted"></i>
+              <span>{{ p.fecha|date:"d/m/Y" }}</span>
+            </div>
+          </td>
+
+          <!-- Ficha -->
+          <td class="text-center">
+            {% if p.ficha %}
+            <span class="badge bg-light text-muted border px-2 py-1 font-monospace fs-sm-badge">
+              <i class="bi bi-bookmark-fill text-warning me-1"></i>{{ p.ficha }}
+            </span>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Acciones -->
+          <td class="text-center">
+            <div class="sbm-actions-group justify-content-center">
+              <a href="{% url 'comprobante_prestamo' p.pk %}" target="_blank"
+                 class="sbm-action-btn sbm-btn-print"
+                 data-bs-toggle="tooltip" data-bs-placement="top" title="Imprimir Comprobante Oficial SENA"
+                 aria-label="Imprimir Comprobante #{{ p.pk }}">
+                <i class="bi bi-printer"></i>
+              </a>
+              <button type="button" class="sbm-action-btn sbm-btn-view"
+                      data-bs-toggle="tooltip" data-bs-placement="top" title="Ver detalles completos de solicitud"
+                      aria-label="Ver detalles de solicitud #{{ p.pk }}"
+                      onclick="window.mostrarModalDetalles({
+                        title: 'Mi Solicitud #{{ p.pk }}',
+                        subtitle: 'Fecha: {{ p.fecha|date:"d/m/Y" }}',
+                        badge: '{{ p.get_estado_display|upper }}',
+                        icon: 'bi-box-seam',
+                        fields: [
+                          { label: 'Número de Solicitud', value: '#{{ p.pk }}' },
+                          { label: 'Estado', value: '{{ p.get_estado_display }}', isBadge: true, badgeClass: 'bg-light text-dark border' },
+                          { label: 'Ficha de Formación', value: '{{ p.ficha|default:"No registrada" }}' },
+                          { label: 'Fecha Solicitada', value: '{{ p.fecha|date:"d/m/Y" }}' },
+                          { label: 'Observaciones / Motivo', value: '{{ p.observaciones|default:"Sin observaciones registradas"|escapejs }}', col: 12 }
+                        ],
+                        extraHtml: '<div class=\'bg-white p-3 rounded border mt-2\'><h6 class=\'fw-bold mb-2 small text-uppercase text-secondary\'><i class=\'bi bi-tools me-1 text-primary\'></i>Herramientas Asignadas:</h6><ul class=\'list-group list-group-flush\'>{% for item in p.detalles.all %}<li class=\'list-group-item d-flex justify-content-between align-items-center py-2 px-0\'><span>{{ item.herramienta.nombre|escapejs }}</span><span class=\'badge bg-primary rounded-pill\'>{{ item.cantidad }} u.</span></li>{% endfor %}</ul></div>'
+                      })">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        {# Detalle colapsable #}
+        <tr>
+          <td colspan="6" class="p-0 border-0">
+            <div class="collapse" id="pu-detail-{{ p.pk }}">
+              <div class="p-4 mx-3 my-2 bg-white rounded-4 border shadow-sm">
+                <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary text-white rounded-pill px-2 py-1">Préstamo #{{ p.pk }}</span>
+                    <h6 class="fw-bold mb-0 text-dark">Detalles de la solicitud</h6>
+                  </div>
+                  <div class="small text-muted font-monospace">
+                    <i class="bi bi-clock me-1"></i>Fecha: {{ p.fecha|date:"d/m/Y" }}
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                      <i class="bi bi-tools me-1 text-primary"></i>Herramientas solicitadas
+                    </h6>
+                    <div class="d-flex flex-wrap gap-2">
+                      {% for item in p.detalles.all %}
+                      <div class="p-2 rounded-3 bg-light border d-flex align-items-center gap-3 min-w-220">
+                        <div class="p-2 rounded bg-white text-primary border">
+                          <i class="bi bi-box-seam fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                          <div class="fw-bold text-dark small">{{ item.herramienta.nombre }}</div>
+                          <div class="text-muted extra-small font-monospace">Código: {{ item.herramienta.codigo }}</div>
+                        </div>
+                        <span class="badge bg-primary text-white rounded-pill fs-6 px-2 py-1">×{{ item.cantidad }}</span>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                      <i class="bi bi-info-circle me-1 text-primary"></i>Información del préstamo
+                    </h6>
+                    <div class="p-3 bg-light rounded-3 border small">
+                      <div class="mb-1"><strong>Documento:</strong> <span class="font-monospace text-muted">{{ p.documento }}</span></div>
+                      <div class="mb-1"><strong>Ficha SENA:</strong> <span class="badge bg-light text-dark border">{{ p.ficha|default:"Sin Ficha" }}</span></div>
+                      <div class="mb-1"><strong>Estado:</strong> <span class="fw-semibold text-primary">{{ p.get_estado_display }}</span></div>
+                      {% if p.observaciones %}
+                      <div class="mt-2 pt-2 border-top"><strong>Observaciones:</strong> <span class="text-secondary">{{ p.observaciones }}</span></div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card table-card border-0 shadow-sm text-center py-5 rounded-4">
+  <i class="bi bi-inbox fs-1 text-muted mb-2 opacity-50"></i>
+  <h6 class="fw-semibold">No tienes préstamos registrados aún</h6>
+  <p class="text-muted small mb-3">Realiza tu primera solicitud para recibir herramientas del almacén.</p>
+  <div>
+    <button class="btn btn-primary btn-sm rounded-pill px-4 shadow-xs" data-bs-toggle="modal" data-bs-target="#modalSolicitar">
+      <i class="bi bi-plus-lg me-1"></i>Hacer mi primera solicitud
+    </button>
+  </div>
+</div>
+{% endif %}
+
+{# ══ MODAL SOLICITAR PRÉSTAMO ══ #}
+<div class="modal fade" id="modalSolicitar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Solicitar Préstamo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form method="post" action="{% url 'usuario_solicitar_prestamo' %}" novalidate id="formSolicitar">
+        {% csrf_token %}
+        <input type="hidden" name="documento" id="sol_documento" value="{% if usuario %}{{ usuario.numero_documento|default:usuario.documento }}{% else %}{{ request.session.usuario_documento|default:'' }}{% endif %}">
+        <input type="hidden" name="ficha" id="sol_ficha" value="{% if usuario %}{{ usuario.ficha|default:usuario.numero_ficha|default:'' }}{% endif %}">
+
+        <div class="modal-body">
+          <!-- Datos del solicitante tomados automáticamente -->
+          <div class="alert alert-light border d-flex align-items-center justify-content-between py-2 px-3 mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-person-check-fill text-success fs-5"></i>
+              <div>
+                <span class="small fw-bold d-block text-dark">
+                  {% if usuario %}{{ usuario.nombre_completo|default:usuario.documento }}{% else %}Usuario autenticado{% endif %}
+                </span>
+                <span class="text-muted small">
+                  Doc: <span class="font-monospace">{% if usuario %}{{ usuario.numero_documento|default:usuario.documento }}{% else %}{{ request.session.usuario_documento }}{% endif %}</span>
+                  {% if usuario.ficha or usuario.numero_ficha %} · Ficha SENA: <span class="badge bg-light text-dark border">{{ usuario.ficha|default:usuario.numero_ficha }}</span>{% endif %}
+                </span>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle small px-2 py-1">
+              <i class="bi bi-shield-check me-1"></i>Sesión Activa
+            </span>
+          </div>
+
+          <h6 class="fw-bold small text-primary mb-3">Selecciona las Herramientas</h6>
+          <div id="sol-items-container">
+            <div class="sol-item-row row g-2 align-items-start mb-2">
+              <div class="col">
+                <select name="herramienta[]" class="form-select form-select-sm sol-prod-sel" aria-label="Seleccionar herramienta" required>
+                  <option value="">— Selecciona herramienta —</option>
+                  {% for h in herramientas_disponibles|default:productos_disponibles %}
+                  <option value="{{ h.pk }}" data-stock="{{ h.stock_disponible|default:0 }}">
+                    [{{ h.codigo }}] {{ h.nombre }}{% if h.stock_disponible <= 0 %} ⚠ Sin stock{% endif %}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-auto w-input-sm">
+                <input type="number" name="cantidad[]" class="form-control form-control-sm text-center" min="1" max="50" step="1" pattern="\d*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" value="1" placeholder="Cant." aria-label="Cantidad" required>
+              </div>
+              <div class="col-auto">
+                <button type="button" class="btn btn-outline-danger btn-sm sol-del-btn disabled" aria-label="Eliminar herramienta">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="sol-add-item" class="btn btn-outline-primary btn-sm mb-3">
+            <i class="bi bi-plus-circle me-1"></i> Añadir otra herramienta
+          </button>
+
+          <label for="sol_observaciones" class="fw-bold small text-primary mb-2 d-block">Observaciones</label>
+          <textarea name="observaciones" id="sol_observaciones" class="form-control form-control-sm" rows="3" maxlength="500" placeholder="Indica el motivo o detalles de tu solicitud..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-send me-1"></i> Enviar solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ══ MODAL PRÉSTAMO GRUPAL INSTRUCTOR (WIZARD 4 PASOS) ══ #}
+{% if es_instructor or request.session.usuario_rol|lower == 'instructor' %}
+<div class="modal fade" id="modalPrestamoGrupalInstructor" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title" id="wizard-grp-title">Paso 1: Responsable y Práctica</h5>
+          <div class="small text-muted" id="wizard-grp-subtitle">Datos del instructor titular y frente de formación</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form id="formPrestamoGrupal" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="instructor_doc" id="grp_instructor_doc" value="{{ usuario.documento }}">
+
+        <!-- Barra de Progreso del Wizard SENA -->
+        <div class="px-3 pt-2">
+          <div id="wizard-grp-progress-bar" class="d-flex justify-content-between"></div>
+        </div>
+
+        <div class="modal-body">
+          <div id="wizard-grp-alert" class="alert alert-danger py-2 small mb-3 d-none" role="alert"></div>
+
+          {# PASO 1: DATOS DEL RESPONSABLE Y PRÁCTICA #}
+          <div id="grp-step-1" class="wizard-step">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="grp_instructor_titular" class="form-label small fw-semibold">Instructor Titular *</label>
+                <input type="text" id="grp_instructor_titular" class="form-control form-control-sm bg-light" value="{{ usuario.nombre_completo|default:usuario.documento }} (C.C. {{ usuario.documento }})" readonly>
+                <div class="form-text fs-xs">Responsable legal y técnico ante bodega.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="grp_ficha" class="form-label small fw-semibold">Ficha SENA *</label>
+                <input type="text" name="ficha" id="grp_ficha" class="form-control form-control-sm" value="{{ usuario.ficha|default:'' }}" required placeholder="Ej: 2670123">
+              </div>
+              <div class="col-md-6">
+                <label for="grp_ambiente" class="form-label small fw-semibold">Ambiente / Frente de Mina *</label>
+                <input type="text" name="ambiente_mina" id="grp_ambiente" class="form-control form-control-sm" required placeholder="Ej: Mina Didáctica Nivel 1">
+              </div>
+              <div class="col-md-6">
+                <label for="grp_fecha_solicitud" class="form-label small fw-semibold">Fecha de Solicitud</label>
+                <input type="date" id="grp_fecha_solicitud" class="form-control form-control-sm bg-light" value="{% now 'Y-m-d' %}" readonly>
+              </div>
+            </div>
+          </div>
+
+          {# PASO 2: CUADRILLA DE APRENDICES ASIGNADOS #}
+          <div id="grp-step-2" class="wizard-step" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-muted">Aprendices beneficiarios de la práctica formativa</span>
+              <button type="button" id="btn-add-aprendiz-row" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-person-plus-fill me-1"></i> Añadir aprendiz
+              </button>
+            </div>
+
+            {% if aprendices_disponibles %}
+            <div class="row g-2 align-items-center mb-3 p-2 bg-light rounded border">
+              <div class="col-md-8">
+                <select id="select-aprendiz-rapido" class="form-select form-select-sm" aria-label="Seleccionar aprendiz registrado para agregar">
+                  <option value="">— Seleccionar aprendiz registrado para agregar —</option>
+                  {% for ap in aprendices_disponibles %}
+                  <option value="{{ ap.documento }}" data-nombre="{{ ap.nombre_completo }}" data-ficha="{{ ap.ficha|default:'' }}">
+                    {{ ap.nombre_completo }} (Doc: {{ ap.documento }}){% if ap.ficha %} · Ficha {{ ap.ficha }}{% endif %}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <button type="button" id="btn-agregar-aprendiz-rapido" class="btn btn-sm btn-primary w-100">
+                  <i class="bi bi-plus-circle me-1"></i> Agregar a cuadrilla
+                </button>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="table-responsive border rounded">
+              <table class="table table-sm table-hover mb-0" id="tabla-cuadrilla-aprendices">
+                <thead class="table-light">
+                  <tr class="small text-uppercase">
+                    <th style="width: 35px;" class="text-center">#</th>
+                    <th style="width: 170px;">Documento *</th>
+                    <th>Nombres y Apellidos *</th>
+                    <th style="width: 130px;">Ficha</th>
+                    <th style="width: 45px;" class="text-center"></th>
+                  </tr>
+                </thead>
+                <tbody id="cuadrilla-tbody">
+                  <tr class="aprendiz-row">
+                    <td class="text-center text-muted fw-bold row-index">1</td>
+                    <td>
+                      <input type="text" name="aprendiz_doc[]" class="form-control form-control-sm apr-doc" placeholder="Cédula / TI" aria-label="Documento del aprendiz" required>
+                    </td>
+                    <td>
+                      <input type="text" name="aprendiz_nombre[]" class="form-control form-control-sm apr-nom" placeholder="Nombre completo" aria-label="Nombre completo del aprendiz" required>
+                    </td>
+                    <td>
+                      <input type="text" name="aprendiz_ficha[]" class="form-control form-control-sm apr-fic" placeholder="Ficha" aria-label="Ficha del aprendiz" value="{{ usuario.ficha|default:'' }}">
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-outline-danger btn-sm p-1 btn-del-apr" title="Quitar aprendiz" disabled>
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {# PASO 3: HERRAMIENTAS Y EQUIPOS #}
+          <div id="grp-step-3" class="wizard-step" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-muted">Selección de herramientas y validación de stock</span>
+              <button type="button" id="btn-add-tool-grupal" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Añadir otra herramienta
+              </button>
+            </div>
+
+            <div id="grupal-items-container">
+              <div class="grupal-item-row row g-2 align-items-center mb-2">
+                <div class="col">
+                  <select name="herramienta[]" class="form-select form-select-sm grp-tool-select" aria-label="Seleccionar herramienta disponible" required>
+                    <option value="">— Selecciona herramienta disponible —</option>
+                    {% for h in herramientas_disponibles|default:productos_disponibles %}
+                    <option value="{{ h.pk }}" data-stock="{{ h.stock_disponible|default:0 }}">
+                      [{{ h.codigo }}] {{ h.nombre }} (Stock: {{ h.stock_disponible }}){% if h.stock_disponible <= 0 %} ⚠️ Sin stock{% endif %}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-auto" style="width: 100px;">
+                  <input type="number" name="cantidad[]" class="form-control form-control-sm text-center grp-cant-input" min="1" max="50" value="1" placeholder="Cant." aria-label="Cantidad de herramienta" required>
+                </div>
+                <div class="col-auto">
+                  <button type="button" class="btn btn-outline-danger btn-sm grp-del-tool disabled" aria-label="Quitar herramienta" title="Quitar herramienta">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {# PASO 4: RESUMEN Y EMISIÓN DEL COMPROBANTE OFICIAL #}
+          <div id="grp-step-4" class="wizard-step" style="display: none;">
+            <h6 class="fw-bold mb-2 small text-uppercase text-secondary">Resumen de la Práctica</h6>
+            <div id="grp-summary-practica" class="p-2 bg-light rounded small mb-3"></div>
+
+            <h6 class="fw-bold mb-2 small text-uppercase text-secondary">Herramientas a Entregar</h6>
+            <div id="grp-summary-items" class="d-flex flex-column gap-2 mb-3"></div>
+
+            <div class="mb-3">
+              <label for="grp_observaciones" class="form-label small fw-semibold">Observaciones / Instrucciones de Seguridad</label>
+              <textarea name="observaciones" id="grp_observaciones" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Notas sobre el frente de trabajo, turno o precauciones..."></textarea>
+            </div>
+
+            <div class="alert alert-warning py-2 px-3 small border-0 mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-printer-fill fs-5 text-warning flex-shrink-0"></i>
+              <div>
+                <strong>Directriz Institucional de Bodega:</strong><br>
+                Este préstamo queda registrado a nombre del <strong>Instructor titular</strong>. Solo se consolida y guarda en el sistema al generar e imprimir el Comprobante Oficial Físico con sus respectivas firmas.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-grp-cancel" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-grp-prev" style="display: none;">Anterior</button>
+          <button type="button" id="btn-grp-next" class="btn btn-primary btn-sm">Siguiente</button>
+          <button type="button" id="btnImprimirYGuardarGrupal" class="btn btn-primary btn-sm" style="display: none;">
+            <i class="bi bi-printer-fill me-1"></i> Imprimir Comprobante y Registrar
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block js %}
+<script defer src="{% static 'js/prestamo_usuario.js' %}?v=2"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modalEl = document.getElementById('modalPrestamoGrupalInstructor');
+  if (!modalEl) return;
+
+  const formGrupal = document.getElementById('formPrestamoGrupal');
+  const btnPrev = document.getElementById('btn-grp-prev');
+  const btnNext = document.getElementById('btn-grp-next');
+  const btnSubmit = document.getElementById('btnImprimirYGuardarGrupal');
+  const alertEl = document.getElementById('wizard-grp-alert');
+
+  const grpWizardSteps = [
+    { id: 1, label: 'Responsable', title: 'Paso 1: Responsable y Práctica', subtitle: 'Datos del instructor titular y frente de formación' },
+    { id: 2, label: 'Cuadrilla', title: 'Paso 2: Cuadrilla de Aprendices', subtitle: 'Asignación de aprendices beneficiarios de la práctica' },
+    { id: 3, label: 'Herramientas', title: 'Paso 3: Equipos y Herramientas', subtitle: 'Selección de herramientas y validación de stock' },
+    { id: 4, label: 'Confirmación', title: 'Paso 4: Resumen y Emisión', subtitle: 'Verificación del préstamo y comprobante oficial' }
+  ];
+
+  let grpCurrentStep = 1;
+  const maxSteps = 4;
+
+  function renderGrpWizardProgress() {
+    const bar = document.getElementById('wizard-grp-progress-bar');
+    if (!bar) return;
+    bar.innerHTML = grpWizardSteps.map(function(step, idx) {
+      let cls = 'wizard-step-dot';
+      if (idx < grpCurrentStep - 1) cls += ' wizard-done';
+      if (idx === grpCurrentStep - 1) cls += ' wizard-active';
+      const inner = idx < grpCurrentStep - 1
+        ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>'
+        : step.id;
+      return '<div class="' + cls + '">' +
+               '<div class="wizard-dot-circle">' + inner + '</div>' +
+               '<div class="wizard-dot-label">' + step.label + '</div>' +
+             '</div>';
+    }).join('');
+  }
+
+  function mostrarAlerta(msg) {
+    if (!alertEl) return;
+    alertEl.textContent = msg;
+    alertEl.classList.remove('d-none');
+  }
+
+  function limpiarAlerta() {
+    if (!alertEl) return;
+    alertEl.textContent = '';
+    alertEl.classList.add('d-none');
+  }
+
+  function validarPasoActual() {
+    limpiarAlerta();
+    if (grpCurrentStep === 1) {
+      const ficha = (document.getElementById('grp_ficha').value || '').trim();
+      const amb = (document.getElementById('grp_ambiente').value || '').trim();
+      if (!ficha) return { ok: false, msg: 'Por favor ingresa la Ficha SENA de la formación.' };
+      if (!amb) return { ok: false, msg: 'Por favor indica el Frente de Mina o Ambiente de Formación.' };
+      return { ok: true };
+    }
+    if (grpCurrentStep === 2) {
+      const rows = document.querySelectorAll('#cuadrilla-tbody .aprendiz-row');
+      let count = 0;
+      rows.forEach(r => {
+        const d = (r.querySelector('.apr-doc').value || '').trim();
+        const n = (r.querySelector('.apr-nom').value || '').trim();
+        if (d || n) count++;
+      });
+      if (count === 0) return { ok: false, msg: 'Debes registrar al menos un aprendiz en la cuadrilla asignada.' };
+      return { ok: true };
+    }
+    if (grpCurrentStep === 3) {
+      const rows = document.querySelectorAll('#grupal-items-container .grupal-item-row');
+      let valid = false;
+      for (let r of rows) {
+        const sel = r.querySelector('.grp-tool-select');
+        const cant = parseInt(r.querySelector('.grp-cant-input').value, 10);
+        if (sel && sel.value && cant > 0) {
+          const opt = sel.options[sel.selectedIndex];
+          const stock = parseInt(opt.getAttribute('data-stock') || '0', 10);
+          if (cant > stock) {
+            return { ok: false, msg: `Stock insuficiente para la herramienta seleccionada (Disponibles: ${stock}).` };
+          }
+          valid = true;
+        }
+      }
+      if (!valid) return { ok: false, msg: 'Debes seleccionar al menos una herramienta válida con cantidad mayor a 0.' };
+      return { ok: true };
+    }
+    return { ok: true };
+  }
+
+  function updateGrpSummary() {
+    const ficha = document.getElementById('grp_ficha').value || 'Sin ficha';
+    const amb = document.getElementById('grp_ambiente').value || 'Ambiente no especificado';
+    const aprRows = document.querySelectorAll('#cuadrilla-tbody .aprendiz-row');
+    const aprendices = [];
+    aprRows.forEach(r => {
+      const d = (r.querySelector('.apr-doc').value || '').trim();
+      const n = (r.querySelector('.apr-nom').value || '').trim();
+      if (d || n) aprendices.push(`${n} (Doc: ${d})`);
+    });
+
+    const sumPractica = document.getElementById('grp-summary-practica');
+    if (sumPractica) {
+      sumPractica.innerHTML = `
+        <div class="mb-1"><strong>Titular:</strong> {{ usuario.nombre_completo|default:usuario.documento }} (C.C. {{ usuario.documento }})</div>
+        <div class="mb-1"><strong>Ficha SENA:</strong> ${ficha} · <strong>Frente / Mina:</strong> ${amb}</div>
+        <div><strong>Cuadrilla (${aprendices.length} aprendices):</strong> ${aprendices.join(', ')}</div>
+      `;
+    }
+
+    const sumItems = document.getElementById('grp-summary-items');
+    if (sumItems) {
+      sumItems.innerHTML = '';
+      const toolRows = document.querySelectorAll('#grupal-items-container .grupal-item-row');
+      toolRows.forEach(r => {
+        const sel = r.querySelector('.grp-tool-select');
+        const cant = r.querySelector('.grp-cant-input').value;
+        if (sel && sel.value && cant > 0) {
+          const opt = sel.options[sel.selectedIndex];
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'd-flex justify-content-between align-items-center p-2 rounded bg-light border small';
+          itemDiv.innerHTML = `<span><i class="bi bi-tools text-primary me-2"></i>${opt.text}</span><span class="badge bg-primary rounded-pill">×${cant}</span>`;
+          sumItems.appendChild(itemDiv);
+        }
+      });
+    }
+  }
+
+  function goToGrpStep(step) {
+    if (step > grpCurrentStep) {
+      const val = validarPasoActual();
+      if (!val.ok) {
+        mostrarAlerta(val.msg);
+        return;
+      }
+    }
+    limpiarAlerta();
+
+    for (let i = 1; i <= maxSteps; i++) {
+      const el = document.getElementById('grp-step-' + i);
+      if (el) el.style.display = (i === step) ? 'block' : 'none';
+    }
+
+    grpCurrentStep = step;
+    renderGrpWizardProgress();
+
+    const cur = grpWizardSteps[step - 1];
+    document.getElementById('wizard-grp-title').textContent = cur.title;
+    document.getElementById('wizard-grp-subtitle').textContent = cur.subtitle;
+
+    btnPrev.style.display = (step > 1) ? 'inline-flex' : 'none';
+    btnNext.style.display = (step < maxSteps) ? 'inline-flex' : 'none';
+    btnSubmit.style.display = (step === maxSteps) ? 'inline-flex' : 'none';
+
+    if (step === maxSteps) {
+      updateGrpSummary();
+    }
+  }
+
+  btnNext.addEventListener('click', function() {
+    if (grpCurrentStep < maxSteps) goToGrpStep(grpCurrentStep + 1);
+  });
+
+  btnPrev.addEventListener('click', function() {
+    if (grpCurrentStep > 1) goToGrpStep(grpCurrentStep - 1);
+  });
+
+  // Manejo de filas de aprendices
+  const cuadrillaTbody = document.getElementById('cuadrilla-tbody');
+  const btnAddAprRow = document.getElementById('btn-add-aprendiz-row');
+  const selectAprRapido = document.getElementById('select-aprendiz-rapido');
+  const btnAgrAprRapido = document.getElementById('btn-agregar-aprendiz-rapido');
+
+  function renumerarAprendices() {
+    const rows = cuadrillaTbody.querySelectorAll('.aprendiz-row');
+    rows.forEach((r, idx) => {
+      r.querySelector('.row-index').textContent = idx + 1;
+      const del = r.querySelector('.btn-del-apr');
+      if (del) del.disabled = (rows.length <= 1);
+    });
+  }
+
+  function agregarFilaAprendiz(doc = '', nom = '', fic = '') {
+    const defaultFicha = document.getElementById('grp_ficha').value || '';
+    const tr = document.createElement('tr');
+    tr.className = 'aprendiz-row';
+    tr.innerHTML = `
+      <td class="text-center text-muted fw-bold row-index">1</td>
+      <td>
+        <input type="text" name="aprendiz_doc[]" class="form-control form-control-sm apr-doc" placeholder="Cédula / TI" value="${doc}" required>
+      </td>
+      <td>
+        <input type="text" name="aprendiz_nombre[]" class="form-control form-control-sm apr-nom" placeholder="Nombre completo" value="${nom}" required>
+      </td>
+      <td>
+        <input type="text" name="aprendiz_ficha[]" class="form-control form-control-sm apr-fic" placeholder="Ficha" value="${fic || defaultFicha}">
+      </td>
+      <td class="text-center">
+        <button type="button" class="btn btn-outline-danger btn-sm p-1 btn-del-apr" title="Quitar aprendiz">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    `;
+    cuadrillaTbody.appendChild(tr);
+    renumerarAprendices();
+  }
+
+  if (btnAddAprRow) {
+    btnAddAprRow.addEventListener('click', function() {
+      agregarFilaAprendiz();
+    });
+  }
+
+  if (btnAgrAprRapido && selectAprRapido) {
+    btnAgrAprRapido.addEventListener('click', function() {
+      const opt = selectAprRapido.options[selectAprRapido.selectedIndex];
+      if (!opt || !opt.value) return;
+      const doc = opt.value;
+      const nom = opt.getAttribute('data-nombre') || '';
+      const fic = opt.getAttribute('data-ficha') || '';
+
+      const firstRow = cuadrillaTbody.querySelector('.aprendiz-row');
+      if (firstRow && !firstRow.querySelector('.apr-doc').value.trim() && !firstRow.querySelector('.apr-nom').value.trim()) {
+        firstRow.querySelector('.apr-doc').value = doc;
+        firstRow.querySelector('.apr-nom').value = nom;
+        firstRow.querySelector('.apr-fic').value = fic;
+      } else {
+        agregarFilaAprendiz(doc, nom, fic);
+      }
+      selectAprRapido.value = '';
+    });
+  }
+
+  if (cuadrillaTbody) {
+    cuadrillaTbody.addEventListener('click', function(e) {
+      const btn = e.target.closest('.btn-del-apr');
+      if (!btn) return;
+      const row = btn.closest('.aprendiz-row');
+      if (row && cuadrillaTbody.querySelectorAll('.aprendiz-row').length > 1) {
+        row.remove();
+        renumerarAprendices();
+      }
+    });
+  }
+
+  // Manejo de herramientas
+  const grupalItemsContainer = document.getElementById('grupal-items-container');
+  const btnAddToolGrupal = document.getElementById('btn-add-tool-grupal');
+
+  if (btnAddToolGrupal && grupalItemsContainer) {
+    btnAddToolGrupal.addEventListener('click', function() {
+      const firstRow = grupalItemsContainer.querySelector('.grupal-item-row');
+      if (!firstRow) return;
+      const clone = firstRow.cloneNode(true);
+      clone.querySelector('select').value = '';
+      clone.querySelector('input[type="number"]').value = '1';
+      const delBtn = clone.querySelector('.grp-del-tool');
+      if (delBtn) delBtn.classList.remove('disabled');
+      grupalItemsContainer.appendChild(clone);
+      actualizarBotonesHerramientas();
+    });
+
+    grupalItemsContainer.addEventListener('click', function(e) {
+      const delBtn = e.target.closest('.grp-del-tool');
+      if (!delBtn || delBtn.classList.contains('disabled')) return;
+      const row = delBtn.closest('.grupal-item-row');
+      if (row && grupalItemsContainer.querySelectorAll('.grupal-item-row').length > 1) {
+        row.remove();
+        actualizarBotonesHerramientas();
+      }
+    });
+  }
+
+  function actualizarBotonesHerramientas() {
+    const rows = grupalItemsContainer.querySelectorAll('.grupal-item-row');
+    rows.forEach(r => {
+      const del = r.querySelector('.grp-del-tool');
+      if (del) {
+        if (rows.length <= 1) del.classList.add('disabled');
+        else del.classList.remove('disabled');
+      }
+    });
+  }
+
+  // BOTÓN FINAL: IMPRIMIR COMPROBANTE Y REGISTRAR
+  btnSubmit.addEventListener('click', function() {
+    const aprRows = cuadrillaTbody.querySelectorAll('.aprendiz-row');
+    const aprendices = [];
+    const ficha = document.getElementById('grp_ficha').value.trim();
+
+    aprRows.forEach(r => {
+      const d = (r.querySelector('.apr-doc').value || '').trim();
+      const n = (r.querySelector('.apr-nom').value || '').trim();
+      const f = (r.querySelector('.apr-fic').value || '').trim() || ficha;
+      if (d || n) {
+        aprendices.push({ documento: d || '—', nombre: n || 'Aprendiz', ficha: f });
+      }
+    });
+
+    const formData = new FormData(formGrupal);
+    formData.append('aprendices_json', JSON.stringify(aprendices));
+
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Emitiendo e imprimiendo...';
+
+    fetch("{% url 'crear_prestamo_grupal_instructor' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === "ok") {
+        const printWindow = window.open(data.comprobante_url, '_blank');
+        if (!printWindow) {
+          window.location.href = data.comprobante_url;
+        }
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+        window.location.reload();
+      } else {
+        mostrarAlerta(data.message || 'Error al registrar el préstamo.');
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="bi bi-printer-fill me-1"></i> Imprimir Comprobante y Registrar';
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      mostrarAlerta('Error de conexión al procesar la solicitud.');
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<i class="bi bi-printer-fill me-1"></i> Imprimir Comprobante y Registrar';
+    });
+  });
+
+  modalEl.addEventListener('show.bs.modal', function() {
+    grpCurrentStep = 1;
+    goToGrpStep(1);
+    limpiarAlerta();
+  });
+});
+</script>
+{% endblock %}

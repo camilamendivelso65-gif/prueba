@@ -1,0 +1,170 @@
+/* ── static/css/perfil.css (Adaptado a Paleta Institucional SENA) ── */
+
+.modal-tab {
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.modal-tab:hover {
+  color: var(--text-primary);
+}
+.modal-tab--active {
+  color: var(--color-primary) !important;
+  border-bottom-color: var(--color-primary) !important;
+  font-weight: 700 !important;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  cursor: pointer;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border-color);
+  border-radius: 24px;
+  transition: background 0.2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--bg-surface);
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px var(--shadow-color-md);
+}
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--color-primary);
+}
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(18px);
+}
+
+/* Avatar circular profile helper */
+.perfil-avatar-lg {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+}
+.perfil-avatar-sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.strength-fill-bar {
+  height: 100%;
+  width: 0;
+  transition: width 0.3s, background 0.3s;
+}
+
+/* ── Estilos de resumen de actividad y métricas ── */
+.perfil__style-10 {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-secondary);
+}
+.perfil__style-11 {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.perfil__style-12 {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+.perfil__style-13 {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.perfil__style-14 {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--status-danger);
+}
+.perfil__style-15 {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.perfil__style-16 {
+  font-size: .75rem;
+}
+.perfil__style-17 {
+  padding: 1rem 1.2rem;
+}
+.perfil__style-18 {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+
+.notif-channel-item {
+  transition: background-color 0.15s ease;
+}
+.notif-channel-item:hover {
+  background-color: var(--bg-main);
+}
+.badge-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+body.dark-mode .modal-tab {
+  color: var(--text-muted);
+}
+body.dark-mode .modal-tab:hover {
+  color: var(--text-primary);
+}
+body.dark-mode .modal-tab--active {
+  color: var(--color-primary-accent) !important;
+  border-bottom-color: var(--color-primary) !important;
+}
+body.dark-mode .toggle-slider {
+  background: var(--bg-hover);
+}
+body.dark-mode .perfil__style-10 {
+  color: var(--text-primary) !important;
+}
+body.dark-mode .perfil__style-12 {
+  color: var(--color-primary-accent) !important;
+}
+body.dark-mode .perfil__style-14 {
+  color: var(--status-danger) !important;
+}
+body.dark-mode .perfil__style-11,
+body.dark-mode .perfil__style-13,
+body.dark-mode .perfil__style-15 {
+  color: var(--text-muted) !important;
+}
+body.dark-mode .notif-channel-item:hover {
+  background-color: var(--bg-card) !important;
+}
